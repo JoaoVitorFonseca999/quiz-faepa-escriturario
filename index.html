@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz FAEPA Escriturário</title>
+<meta name="claude:search" content="Quiz interativo de estudos para o processo seletivo de Escriturário da FAEPA em Ribeirão Preto. A pessoa escolhe uma matéria ou um simulado misto, responde questões de múltipla escolha, vê a correção na hora com explicação e acompanha o placar por matéria. Visual neutro em cinza e azul, com cartões arredondados e alternador de tema claro e escuro. Também chamado de simulado, banco de questões ou flashcards de concurso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8fafc,#0f172a);--card:light-dark(#fff,#1e293b);--ink:light-dark(#0f172a,#e2e8f0);--mut:light-dark(#64748b,#94a3b8);--line:light-dark(#e2e8f0,#334155);--em:light-dark(#2563eb,#60a5fa);--onem:light-dark(#fff,#0f172a);--ems:light-dark(#eff6ff,#1e2f4d);--pk:light-dark(#f1f5f9,#162236);--pkink:var(--ink);--ok:light-dark(#16a34a,#4ade80);--okS:light-dark(#f0fdf4,#173a2a);--bad:light-dark(#dc2626,#f87171);--badS:light-dark(#fef2f2,#3b1d24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;transition:background .15s,border-color .15s}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--em) 45%,transparent);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;padding-block:32px;align-items:center}
+header h1{font-size:clamp(30px,4.5vw,46px);color:var(--ink)}
+header p{margin:10px 0 0;max-width:60ch;color:var(--mut)}
+.count{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 22px;justify-self:end;text-align:center;color:var(--mut);font-size:14px}
+.count b{display:block;font-size:40px;line-height:1.1;color:var(--em)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px 0}
+nav button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font-weight:600}
+nav button:hover{border-color:var(--em);color:var(--ink)}
+nav button[aria-pressed=true]{background:var(--em);border-color:var(--em);color:var(--onem)}
+main .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;padding-block:20px 28px;align-items:start}
+.card,aside{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 14px rgb(0 0 0/.04)}
+aside{padding:20px}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.qhead span:first-child{color:var(--em);font-weight:600;background:var(--ems);padding:2px 12px;border-radius:999px}
+.qbody{padding:22px}
+.qtext{font-size:19px;font-weight:600;line-height:1.45;margin:0 0 18px;white-space:pre-line}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.opt:hover:not(:disabled){border-color:var(--em);background:var(--ems)}
+.opt .l{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--mut);font-weight:700;font-size:14px}
+.opt.ok{background:var(--okS);border-color:var(--ok)}
+.opt.ok .l{background:var(--ok);color:var(--onem)}
+.opt.no{background:var(--badS);border-color:var(--bad)}
+.opt.no .l{background:var(--bad);color:var(--onem)}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.ok):not(.no){opacity:.6}
+.exp{background:var(--pk);border-left:4px solid var(--em);color:var(--pkink);padding:16px 18px;margin-top:18px;border-radius:12px}
+.exp b{display:block;font-size:17px;margin-bottom:4px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn{min-height:44px;padding:0 22px;border:1px solid var(--em);border-radius:999px;background:var(--em);color:var(--onem);font-weight:600}
+.btn:hover{filter:brightness(1.05)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:var(--em)}
+aside h2{font-size:20px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row strong{color:var(--ink)}
+.row .bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+.row .bar i{display:block;height:100%;border-radius:99px;background:var(--em)}
+.row small{grid-column:1/-1;color:var(--mut)}
+.total{background:var(--bg);border:1px solid var(--line);padding:14px 16px;margin-top:16px;border-radius:12px;color:var(--mut)}
+.total b{font-size:32px;line-height:1.1;color:var(--em)}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+.done{padding:28px 22px}
+.done h2{font-size:28px;margin-bottom:8px}
+.top{display:flex;gap:12px;align-items:center;justify-self:end}
+#theme{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-weight:600}
+#theme:hover{border-color:var(--em)}
+footer .wrap{padding-block:8px 28px;font-size:14px;color:var(--mut);text-align:center}
+@media(max-width:820px){header .wrap,main .wrap{grid-template-columns:minmax(0,1fr)}.top{justify-self:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>Escriturário FAEPA: treino de prova</h1>
+  <p>Conforme o edital de 2026 (Comunicado nº 330/2026). Escolha uma matéria, responda e veja a correção na hora. O placar fica salvo neste navegador.</p></div>
+  <div class="top"><button id="theme" aria-label="Alternar tema claro ou escuro">Tema escuro</button><div class="count"><span>Prova em 20/12, 8h</span><b id="days">–</b><span id="dlabel">dias</span></div></div>
+</div></header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<main><div class="wrap">
+  <section class="card" id="quiz" aria-live="polite"></section>
+  <aside>
+    <h2>Placar por matéria</h2>
+    <div id="score"></div>
+    <div class="total"><span>Acerto geral</span><br><b id="tot">0%</b> <span id="totn"></span></div>
+    <div class="acts"><button class="btn alt" id="errs">Refazer só os erros</button><button class="btn alt" id="reset">Zerar placar</button></div>
+    <p class="note">Segue o edital de 2026 (Comunicado FAEPA nº 330/2026): prova teórica com Português, Matemática e Informática, em 20/12/2026 às 8h, no Centro Universitário Moura Lacerda. A prova vale peso 8 na nota final, e o currículo, peso 2. O edital não informa quantas questões há por matéria. Questões de autoria própria, no estilo da banca.</p>
+  </aside>
+</div></main>
+<footer><div class="wrap">Dica para a reta final: chegue 30 minutos antes com documento original, caneta azul, lápis e borracha. Faça um simulado misto por dia e use "Refazer só os erros" antes de dormir.</div></footer>
+<script>
+{
+const M={pt:'Português',mat:'Matemática',inf:'Informática'};
+const Q=[
+{m:'pt',q:'Assinale a alternativa que completa corretamente: "Fui ___ farmácia e depois voltei ___ casa."',o:['à / a','a / à','à / à','a / a'],a:0,e:'"Ir à farmácia" = ir a + a farmácia, então há crase. "Voltar a casa" (casa no sentido de lar, sem especificador) não leva artigo, portanto não há crase.'},
+{m:'pt',q:'Assinale a frase de acordo com a norma-padrão:',o:['Fazem dois anos que ele saiu do setor.','Houveram muitos problemas na reunião.','Faz dois anos que ele saiu do setor.','Existe muitas vagas abertas.'],a:2,e:'"Fazer" indicando tempo decorrido e "haver" no sentido de existir são impessoais: ficam no singular. Já "existir" é pessoal e concorda com o sujeito ("existem muitas vagas").'},
+{m:'pt',q:'Quanto à regência verbal, está correta a frase:',o:['Assisti o jogo ontem à noite.','Prefiro estudar a trabalhar.','Prefiro mais café do que chá.','Obedeça o regulamento interno.'],a:1,e:'"Preferir" pede a preposição "a" e não aceita "mais" nem "do que". "Assistir" (ver) e "obedecer" pedem a preposição "a": "assisti ao jogo", "obedeça ao regulamento".'},
+{m:'pt',q:'Assinale a alternativa em que todas as palavras estão grafadas corretamente:',o:['exceção, privilégio, paralisação','excessão, privilégio, paralização','exceção, previlégio, paralisação','excessão, previlégio, paralização'],a:0,e:'Grafias corretas: exceção (com ç), privilégio (pri-), paralisação (com s, pois vem de "paralisar").'},
+{m:'pt',q:'Segundo o Acordo Ortográfico vigente, está correta a sequência:',o:['idéia, heróico, vôo','ideia, heroico, voo','ideia, heróico, vôo','idéia, heroico, voo'],a:1,e:'Ditongos abertos "ei" e "oi" em paroxítonas perderam o acento (ideia, heroico), e o hiato "oo" também (voo, enjoo).'},
+{m:'pt',q:'A pontuação está correta em:',o:['Os funcionários do setor, entregaram os relatórios.','Ontem à tarde, os funcionários entregaram os relatórios.','Os relatórios foram, entregues ontem.','O diretor pediu, que todos chegassem cedo.'],a:1,e:'Adjunto adverbial deslocado para o início pode ser separado por vírgula. Não se separa sujeito do verbo, verbo do complemento, nem partes de uma locução verbal.'},
+{m:'pt',q:'Quanto à colocação pronominal, está correta:',o:['Não disseram-me nada sobre a escala.','Me empreste a caneta, por favor.','Não me disseram nada sobre a escala.','Tinha-se dito-me que haveria reunião.'],a:2,e:'Palavras negativas ("não", "nunca") atraem o pronome: próclise. Na norma-padrão, não se inicia frase com pronome oblíquo átono ("Empreste-me").'},
+{m:'pt',q:'Complete: "Vossa Senhoria já ______ o documento enviado pelo setor?"',o:['recebestes','recebeu','receberam','recebeste'],a:1,e:'Pronomes de tratamento levam o verbo para a 3ª pessoa: "Vossa Senhoria recebeu". Os possessivos também ficam na 3ª pessoa ("seu documento").'},
+{m:'pt',q:'Complete: "Não sei ______ ele faltou; disseram que foi ______ estava doente."',o:['porque / por que','por que / porque','porquê / por quê','por que / por que'],a:1,e:'"Por que" (separado, sem acento) em perguntas diretas e indiretas, podendo ser trocado por "por qual motivo". "Porque" (junto) introduz causa ou explicação.'},
+{m:'pt',q:'"A informatização dos prontuários reduziu o tempo de atendimento, embora tenha exigido treinamento das equipes."\n\nA conjunção "embora" expressa ideia de:',o:['causa','concessão','conclusão','finalidade'],a:1,e:'"Embora" é conjunção concessiva: apresenta um fato contrário que não impede o principal. Equivale a "ainda que", "mesmo que", "apesar de que".'},
+{m:'pt',q:'Na frase "O gestor ratificou a decisão da comissão", o verbo "ratificou" significa:',o:['corrigiu','confirmou','anulou','adiou'],a:1,e:'Ratificar = confirmar, validar. Não confunda com retificar = corrigir.'},
+{m:'pt',q:'Assinale a frase correta quanto à concordância nominal:',o:['É proibida entrada de estranhos.','É proibido a entrada de estranhos.','É proibida a entrada de estranhos.','Seguem anexo as cópias solicitadas.'],a:2,e:'Com artigo, "proibida" concorda com o substantivo ("a entrada"). Sem artigo, fica invariável ("É proibido entrada"). "Anexo" concorda com o substantivo: "seguem anexas as cópias".'},
+{m:'mat',q:'Um salário de R$ 2.400,00 teve reajuste de 15%. O novo salário é:',o:['R$ 2.640,00','R$ 2.715,00','R$ 2.760,00','R$ 2.815,00'],a:2,e:'15% de 2.400 = 0,15 × 2.400 = 360. Novo salário: 2.400 + 360 = R$ 2.760,00 (ou 2.400 × 1,15).'},
+{m:'mat',q:'Um produto recebeu desconto de 10% e, em seguida, outro desconto de 20%. O desconto total equivale a:',o:['30%','28%','25%','32%'],a:1,e:'Descontos sucessivos se multiplicam: 0,90 × 0,80 = 0,72. Restam 72% do preço, ou seja, o desconto total é de 28%.'},
+{m:'mat',q:'Três escriturários arquivam 120 pastas em 4 horas. No mesmo ritmo, quantas pastas cinco escriturários arquivam em 4 horas?',o:['160','180','200','240'],a:2,e:'Regra de três direta: cada escriturário arquiva 40 pastas em 4 horas. Cinco escriturários: 5 × 40 = 200.'},
+{m:'mat',q:'Seis funcionários fazem um inventário em 10 dias. Quantos dias quatro funcionários, no mesmo ritmo, levariam?',o:['12','15','18','20'],a:1,e:'Grandezas inversamente proporcionais (menos pessoas, mais dias): 6 × 10 = 4 × x, então x = 60 ÷ 4 = 15 dias.'},
+{m:'mat',q:'Resolva a equação: 3x − 7 = 2x + 5',o:['x = −2','x = 2','x = 10','x = 12'],a:3,e:'Passe os termos com x para um lado e os números para o outro: 3x − 2x = 5 + 7, logo x = 12.'},
+{m:'mat',q:'Quanto é 2/5 de 350?',o:['70','120','140','175'],a:2,e:'350 ÷ 5 = 70; 70 × 2 = 140.'},
+{m:'mat',q:'R$ 900,00 serão divididos entre duas pessoas em partes diretamente proporcionais a 2 e 3. Quanto recebe cada uma?',o:['R$ 300 e R$ 600','R$ 360 e R$ 540','R$ 400 e R$ 500','R$ 450 e R$ 450'],a:1,e:'Some as partes: 2 + 3 = 5. Cada parte vale 900 ÷ 5 = 180. Logo 2 × 180 = 360 e 3 × 180 = 540.'},
+{m:'mat',q:'A média aritmética das notas 7, 8, 5, 9 e 6 é:',o:['6,5','7','7,5','8'],a:1,e:'Soma: 7 + 8 + 5 + 9 + 6 = 35. Média: 35 ÷ 5 = 7.'},
+{m:'mat',q:'Um atendimento durou 1 h 45 min e outro, 2 h 30 min. O tempo total foi de:',o:['3 h 75 min','4 h 05 min','4 h 15 min','4 h 25 min'],a:2,e:'Horas: 1 + 2 = 3 h. Minutos: 45 + 30 = 75 min = 1 h 15 min. Total: 4 h 15 min. Cuidado: tempo é base 60, não base 10.'},
+{m:'mat',q:'Um capital de R$ 1.000,00 aplicado a juros simples de 2% ao mês, por 6 meses, rende juros de:',o:['R$ 60,00','R$ 120,00','R$ 126,16','R$ 200,00'],a:1,e:'Juros simples: J = C × i × t = 1.000 × 0,02 × 6 = R$ 120,00. (R$ 126,16 seria o resultado com juros compostos.)'},
+{m:'mat',q:'Um setor tem 40 funcionários, e 3/8 deles são homens. Quantas mulheres há a mais que homens?',o:['5','10','15','25'],a:1,e:'Homens: 3/8 × 40 = 15. Mulheres: 40 − 15 = 25. Diferença: 25 − 15 = 10.'},
+{m:'mat',q:'Um relatório é emitido a cada 6 dias e outro a cada 8 dias. Se ambos foram emitidos hoje, daqui a quantos dias serão emitidos juntos novamente?',o:['14','24','36','48'],a:1,e:'É o MMC de 6 e 8. 6 = 2 × 3 e 8 = 2³, logo MMC = 2³ × 3 = 24 dias.'},
+{m:'mat',q:'Após um aumento de 25%, um produto passou a custar R$ 250,00. Qual era o preço original?',o:['R$ 187,50','R$ 200,00','R$ 212,50','R$ 225,00'],a:1,e:'Preço novo = original × 1,25. Logo, original = 250 ÷ 1,25 = R$ 200,00. Tirar 25% de 250 (dando 187,50) é a pegadinha.'},
+{m:'inf',q:'No Excel, qual fórmula calcula a média dos valores das células A1 até A10?',o:['=SOMA(A1:A10)/A10','=MÉDIA(A1:A10)','=MÉDIA(A1;A10)','=MED(A1:A10)'],a:1,e:'MÉDIA com intervalo usa dois-pontos (A1:A10 = de A1 até A10). Ponto e vírgula (A1;A10) pega só as duas células. MED retorna a mediana.'},
+{m:'inf',q:'Em C1 há a fórmula =A1*$B$1. Ao copiá-la para C2, ela fica:',o:['=A2*$B$2','=A1*$B$1','=A2*$B$1','=A2*B2'],a:2,e:'O cifrão fixa a referência (absoluta). A1 é relativa e vira A2; $B$1 permanece igual.'},
+{m:'inf',q:'Se A1 contém 5,5, qual o resultado de =SE(A1>=6;"Aprovado";"Reprovado")?',o:['Aprovado','Reprovado','VERDADEIRO','#VALOR!'],a:1,e:'A condição 5,5 >= 6 é falsa, então o Excel retorna o terceiro argumento: "Reprovado".'},
+{m:'inf',q:'No Excel, qual função conta quantas células de A1:A10 contêm o texto "Sim"?',o:['=CONT.VALORES(A1:A10)','=CONT.NÚM(A1:A10)','=CONT.SE(A1:A10;"Sim")','=SOMA.SE(A1:A10;"Sim")'],a:2,e:'CONT.SE conta as células que atendem a um critério. CONT.VALORES conta as não vazias; CONT.NÚM conta só números; SOMA.SE soma valores.'},
+{m:'inf',q:'Qual função do Excel procura um valor na primeira coluna de uma tabela e retorna um dado de outra coluna da mesma linha?',o:['PROCV','PROCH','ÍNDICE','CONCATENAR'],a:0,e:'PROCV faz a procura vertical (por colunas). PROCH faz a procura horizontal (por linhas).'},
+{m:'inf',q:'No Microsoft Word em português, o atalho Ctrl+N aplica:',o:['Novo documento','Negrito','Sublinhado','Salvar'],a:1,e:'No Word em português: Ctrl+N = Negrito, Ctrl+I = Itálico, Ctrl+S = Sublinhado, Ctrl+B = Salvar, Ctrl+O = Novo documento.'},
+{m:'inf',q:'No Windows, o atalho tecla Windows + L serve para:',o:['abrir o Explorador de Arquivos','bloquear o computador','minimizar todas as janelas','abrir as configurações'],a:1,e:'Win+L bloqueia a sessão. Win+E abre o Explorador, Win+D mostra a área de trabalho e Win+I abre as Configurações.'},
+{m:'inf',q:'No Windows, ao selecionar um arquivo e pressionar Shift+Delete, ele é:',o:['enviado para a Lixeira','copiado para a área de transferência','excluído permanentemente, sem passar pela Lixeira','renomeado'],a:2,e:'Delete sozinho manda para a Lixeira. Shift+Delete exclui direto, sem a Lixeira (o Windows pede confirmação).'},
+{m:'inf',q:'Em um e-mail, os destinatários colocados no campo CCO:',o:['recebem a mensagem sem que os demais vejam seus endereços','não recebem a mensagem','só recebem os anexos','recebem a mensagem como rascunho'],a:0,e:'CCO = Cópia Carbono Oculta. Os destinatários recebem a mensagem, mas seus endereços ficam ocultos para os outros.'},
+{m:'inf',q:'O "https" e o cadeado no endereço de um site indicam que:',o:['o site é oficial do governo','a conexão entre o navegador e o site é criptografada','o site não possui vírus','o site é gratuito'],a:1,e:'HTTPS usa criptografia (TLS) na comunicação. Isso protege os dados em trânsito, mas não garante que o site seja confiável.'},
+{m:'inf',q:'Um e-mail que imita um banco e pede para você clicar em um link e informar sua senha é um exemplo de:',o:['spam comercial','backup','phishing','firewall'],a:2,e:'Phishing é a fraude que se passa por instituição confiável para roubar dados. Na dúvida, não clique: acesse o site oficial digitando o endereço.'},
+{m:'inf',q:'No Google Drive, qual permissão de compartilhamento permite alterar o conteúdo de um arquivo?',o:['Leitor','Comentador','Editor','Visualizador'],a:2,e:'Leitor só vê, Comentador vê e comenta, Editor pode alterar o arquivo e compartilhar (se o dono permitir).'},
+{m:'inf',q:'A extensão padrão de uma apresentação do PowerPoint (2007 ou superior) é:',o:['.docx','.xlsx','.pptx','.pdf'],a:2,e:'.docx = Word, .xlsx = Excel, .pptx = PowerPoint. O .pdf é um formato de documento portátil.'},
+{m:'pt',q:'Segundo o Manual de Redação da Presidência da República (3ª ed.), o fecho "Respeitosamente" é usado para:',o:['autoridades de hierarquia superior','autoridades de mesma hierarquia','particulares','autoridades de hierarquia inferior'],a:0,e:'"Respeitosamente" para autoridades de hierarquia superior; "Atenciosamente" para mesma hierarquia, hierarquia inferior e particulares.'},
+{m:'pt',q:'Pela 3ª edição do Manual de Redação da Presidência, qual forma NÃO deve mais ser usada nas comunicações oficiais?',o:['Senhor Diretor,','Vossa Senhoria','Digníssimo (DD)','Atenciosamente'],a:2,e:'O Manual aboliu "Digníssimo" e dispensou "Ilustríssimo" para quem recebe Vossa Senhoria. Basta "Senhor" + cargo no vocativo.'},
+{m:'pt',q:'Com a 3ª edição do Manual de Redação da Presidência (2018), as comunicações oficiais passaram a seguir um padrão único chamado:',o:['padrão memorando','padrão ofício','padrão aviso','padrão circular'],a:1,e:'O manual unificou os expedientes (ofício, memorando e aviso) no "padrão ofício", com a mesma diagramação.'},
+{m:'pt',q:'Um texto que defende um ponto de vista, apresentando argumentos e uma conclusão, é predominantemente:',o:['narrativo','descritivo','dissertativo','injuntivo'],a:2,e:'Na dissertação, o autor expõe ideias e argumenta para defender uma tese. A narração conta fatos em sequência temporal, e a descrição caracteriza seres, objetos ou lugares.'},
+{m:'pt',q:'"O paciente chegou às sete horas, aguardou na recepção e, depois de duas horas, foi atendido pela médica de plantão."\n\nO trecho é predominantemente:',o:['descritivo','narrativo','dissertativo','argumentativo'],a:1,e:'Há ações em sequência no tempo (chegou, aguardou, foi atendido), com personagens: marcas da narração.'},
+{m:'pt',q:'A palavra "entristecer" é formada por:',o:['derivação prefixal','derivação sufixal','derivação parassintética','composição por justaposição'],a:2,e:'Parassíntese: prefixo e sufixo entram ao mesmo tempo (en + triste + ecer). Não existem "entriste" nem "tristecer" sozinhos.'},
+{m:'pt',q:'A palavra "planalto" (plano + alto) é formada por:',o:['composição por aglutinação','composição por justaposição','derivação sufixal','hibridismo'],a:0,e:'Na aglutinação, os radicais se unem com perda de som ou letra (plano + alto vira planalto). Na justaposição, nada se perde (girassol, passatempo).'},
+{m:'pt',q:'Assinale a alternativa com o plural correto de todas as palavras:',o:['cidadões, pãos, capitãos','cidadãos, pães, capitães','cidadães, pães, capitões','cidadãos, pãos, capitães'],a:1,e:'Plurais de -ão que devem ser memorizados: cidadão → cidadãos, pão → pães, capitão → capitães. Outros exemplos: mão → mãos, alemão → alemães, limão → limões.'},
+{m:'pt',q:'Complete: "Se o gerente ______ na discussão, o problema será resolvido."',o:['intervir','intervier','interviesse','intervim'],a:1,e:'"Intervir" se conjuga como "vir". No futuro do subjuntivo: se eu vier → se ele intervier. "Interviesse" é pretérito imperfeito do subjuntivo e não combina com "será".'},
+{m:'pt',q:'Complete: "Quando eu o ______ no corredor, entregarei o documento."',o:['ver','vir','vier','veja'],a:1,e:'Futuro do subjuntivo do verbo VER: quando eu vir, quando ele vir. "Vier" é do verbo VIR. Pegadinha clássica de prova.'},
+{m:'pt',q:'Na oração "Precisa-se de auxiliares administrativos", o sujeito é:',o:['oculto','simples','indeterminado','inexistente (oração sem sujeito)'],a:2,e:'Verbo transitivo indireto ("precisar de") + "se" = índice de indeterminação do sujeito, com verbo sempre no singular. Compare: "Vendem-se casas" (voz passiva, sujeito "casas").'},
+{m:'pt',q:'Assinale a frase correta quanto à regência nominal:',o:['Este modelo é preferível do que aquele.','Este modelo é preferível a aquele.','Este modelo é preferível àquele.','Este modelo é mais preferível que aquele.'],a:2,e:'"Preferível" rege a preposição "a". A preposição "a" + o pronome "aquele" resulta em crase: "àquele". "Mais preferível" é redundante.'},
+{m:'pt',q:'Assinale a frase correta:',o:['Ela estava meio cansada depois do plantão.','Ela estava meia cansada depois do plantão.','Comprei meio pizza para o lanche.','O expediente começa ao meio-dia e meio.'],a:0,e:'"Meio" com sentido de "um pouco" é advérbio e não varia. Como numeral, concorda: meia pizza, meio-dia e meia (hora).'},
+{m:'mat',q:'R$ 1.000,00 aplicados a juros compostos de 10% ao mês, por 2 meses, geram um montante de:',o:['R$ 1.200,00','R$ 1.210,00','R$ 1.100,00','R$ 1.221,00'],a:1,e:'Juros compostos: M = C × (1 + i)^t = 1.000 × 1,1² = 1.000 × 1,21 = R$ 1.210,00. Em juros simples seriam R$ 1.200,00.'},
+{m:'mat',q:'Uma caixa tem 3 fichas vermelhas, 5 azuis e 2 brancas. Retirando uma ficha ao acaso, a probabilidade de ser vermelha é:',o:['3%','20%','30%','33%'],a:2,e:'Probabilidade = casos favoráveis ÷ casos possíveis = 3 ÷ (3 + 5 + 2) = 3/10 = 30%.'},
+{m:'mat',q:'Ao lançar um dado comum de 6 faces, qual a probabilidade de sair um número maior que 4?',o:['1/6','1/3','1/2','2/3'],a:1,e:'Números maiores que 4: 5 e 6, ou seja, 2 casos em 6 possíveis. 2/6 = 1/3.'},
+{m:'mat',q:'Uma sala retangular mede 6 m por 4,5 m. Sua área é:',o:['21 m²','24,5 m²','27 m²','30 m²'],a:2,e:'Área do retângulo = base × altura = 6 × 4,5 = 27 m².'},
+{m:'mat',q:'Um terreno retangular mede 12 m por 8 m. Para cercá-lo, quantos metros de cerca são necessários?',o:['20 m','40 m','48 m','96 m'],a:1,e:'Perímetro = soma dos lados = 2 × (12 + 8) = 40 m. Os 96 seriam a área (12 × 8), não o perímetro.'},
+{m:'mat',q:'Uma caixa-d\'água tem formato de bloco retangular com 2 m × 1,5 m × 1 m. Sua capacidade é de:',o:['300 litros','450 litros','3.000 litros','4.500 litros'],a:2,e:'Volume = 2 × 1,5 × 1 = 3 m³. Como 1 m³ = 1.000 litros, a capacidade é de 3.000 litros.'},
+{m:'mat',q:'As raízes da equação x² − 5x + 6 = 0 são:',o:['1 e 6','2 e 3','−2 e −3','−1 e 6'],a:1,e:'Pela soma e produto: as raízes somam 5 e multiplicadas dão 6, logo 2 e 3. Por Bhaskara: Δ = 25 − 24 = 1; x = (5 ± 1)/2.'},
+{m:'mat',q:'O conjunto solução da inequação 2x + 3 > 11 é:',o:['x > 4','x < 4','x > 7','x ≥ 4'],a:0,e:'2x > 11 − 3, logo 2x > 8 e x > 4. O sinal só inverte quando se multiplica ou divide por número negativo.'},
+{m:'mat',q:'O valor de √81 + 2³ é:',o:['15','17','24','89'],a:1,e:'√81 = 9 e 2³ = 2 × 2 × 2 = 8. Total: 9 + 8 = 17.'},
+{m:'mat',q:'O valor de |−7| + |3 − 5| é:',o:['−9','5','9','−5'],a:2,e:'Valor absoluto (módulo) é sempre positivo ou zero: |−7| = 7 e |3 − 5| = |−2| = 2. Soma: 9.'},
+{m:'mat',q:'O resultado da expressão 18 ÷ 3 + 4 × (5 − 2) é:',o:['18','30','22','42'],a:0,e:'Ordem: parênteses, depois multiplicação e divisão, por último adição e subtração. (5 − 2) = 3; 18 ÷ 3 = 6; 4 × 3 = 12; 6 + 12 = 18.'},
+{m:'mat',q:'Há 36 prontuários de um setor e 48 de outro. Deseja-se separá-los em pacotes iguais, com o maior número possível de prontuários e sem misturar setores. Cada pacote terá:',o:['6','8','12','24'],a:2,e:'É o MDC de 36 e 48. 36 = 2² × 3² e 48 = 2⁴ × 3. MDC = 2² × 3 = 12.'},
+{m:'mat',q:'Qual dos números é divisível por 3?',o:['1.234','1.236','1.240','1.252'],a:1,e:'Um número é divisível por 3 quando a soma dos algarismos é múltiplo de 3: 1 + 2 + 3 + 6 = 12. Os outros somam 10, 7 e 10.'},
+{m:'mat',q:'A negação de "Todos os funcionários chegaram no horário" é:',o:['Nenhum funcionário chegou no horário.','Algum funcionário não chegou no horário.','Todos os funcionários chegaram atrasados.','Alguns funcionários chegaram no horário.'],a:1,e:'Para negar "todos", basta um contraexemplo: "algum... não". "Nenhum" é exagero, e não a negação.'},
+{m:'mat',q:'"Se chove, então levo guarda-chuva." Uma frase logicamente equivalente é:',o:['Se não chove, então não levo guarda-chuva.','Se levo guarda-chuva, então chove.','Se não levo guarda-chuva, então não chove.','Chove e não levo guarda-chuva.'],a:2,e:'Contrapositiva: "Se p, então q" equivale a "Se não q, então não p". As alternativas A e B são erros clássicos (inversa e recíproca).'},
+{m:'mat',q:'Na sequência 2, 6, 18, 54, ..., o próximo número é:',o:['108','148','162','216'],a:2,e:'Cada termo é o anterior multiplicado por 3: 54 × 3 = 162.'},
+{m:'inf',q:'No Explorador de Arquivos do Windows 10, o atalho Ctrl+Shift+N:',o:['abre uma nova janela do navegador','cria uma nova pasta','renomeia o arquivo selecionado','abre o Gerenciador de Tarefas'],a:1,e:'Ctrl+Shift+N cria uma nova pasta no local aberto. F2 renomeia, e Ctrl+Shift+Esc abre o Gerenciador de Tarefas.'},
+{m:'inf',q:'No Windows, o atalho Alt+Tab serve para:',o:['fechar a janela ativa','alternar entre as janelas abertas','abrir o menu Iniciar','capturar a tela'],a:1,e:'Alt+Tab alterna entre programas abertos. Alt+F4 fecha a janela ativa, e a tecla Windows abre o menu Iniciar.'},
+{m:'inf',q:'No Windows, ao excluir o atalho de um arquivo que está na área de trabalho:',o:['o arquivo original também é excluído','apenas o atalho é removido; o arquivo original continua no lugar','o arquivo original é movido para a Lixeira','o arquivo original fica oculto'],a:1,e:'O atalho é só um apontador para o arquivo. Apagá-lo não afeta o arquivo original.'},
+{m:'inf',q:'No Microsoft Word, o atalho Ctrl+Enter insere:',o:['uma quebra de linha','uma quebra de página','uma nova seção','um parágrafo recuado'],a:1,e:'Ctrl+Enter força o texto a começar na página seguinte (quebra de página). Shift+Enter faz quebra de linha sem criar novo parágrafo.'},
+{m:'inf',q:'No Word, para numerar as páginas de um documento, usa-se a guia:',o:['Página Inicial','Inserir','Revisão','Exibir'],a:1,e:'Guia Inserir, grupo Cabeçalho e Rodapé: Número de Página, Cabeçalho e Rodapé.'},
+{m:'inf',q:'No Excel, a célula B3 está localizada na:',o:['linha B, coluna 3','coluna B, linha 3','planilha B, página 3','pasta B, célula 3'],a:1,e:'A célula é o cruzamento de coluna (letra) e linha (número). B3 = coluna B, linha 3.'},
+{m:'inf',q:'No Excel, qual tipo de gráfico é mais indicado para mostrar a participação de cada setor no total de atendimentos?',o:['Linha','Pizza','Dispersão','Área'],a:1,e:'Pizza (setores) mostra partes de um todo. Gráfico de linha é melhor para evolução ao longo do tempo.'},
+{m:'inf',q:'No Excel, para imprimir somente um intervalo selecionado de células de forma fixa, usa-se o recurso:',o:['Congelar Painéis','Definir Área de Impressão','Mesclar e Centralizar','Quebrar Texto Automaticamente'],a:1,e:'Guia Layout da Página > Área de Impressão > Definir Área de Impressão. Congelar Painéis só fixa linhas ou colunas na tela.'},
+{m:'inf',q:'Ao usar a opção "Encaminhar" em um e-mail que tem anexo:',o:['o anexo é removido automaticamente','a mensagem vai só para o remetente original','a mensagem e seus anexos podem ser enviados a novos destinatários','a mensagem é apagada da caixa de entrada'],a:2,e:'Encaminhar envia a mensagem, com os anexos, para quem você escolher. "Responder" vai para o remetente e normalmente não inclui os anexos.'},
+{m:'inf',q:'No endereço https://www.faepa.br/processos, a parte "https" corresponde ao:',o:['domínio','protocolo','caminho da página','provedor de e-mail'],a:1,e:'Em uma URL: protocolo (https), domínio (www.faepa.br) e caminho (/processos).'},
+{m:'inf',q:'Em um buscador como o Google, para procurar exatamente a frase "processo seletivo FAEPA", deve-se:',o:['colocar a frase entre aspas','colocar a frase entre parênteses','usar o sinal de menos antes da frase','escrever a frase em letras maiúsculas'],a:0,e:'Aspas buscam a expressão exata. O sinal de menos exclui um termo (ex.: concurso -federal). Maiúsculas não mudam a busca.'},
+{m:'inf',q:'Qual aplicativo do Google é usado para criar questionários e coletar respostas, que podem ir automaticamente para uma planilha?',o:['Google Agenda','Google Formulários','Google Meet','Google Drive'],a:1,e:'Google Formulários cria pesquisas e testes, e as respostas podem ser enviadas para o Google Planilhas.'},
+{m:'inf',q:'Para fazer uma reunião por videoconferência, a ferramenta do Google Workspace indicada é:',o:['Google Meet','Google Documentos','Google Apresentações','Google Formulários'],a:0,e:'O Meet faz chamadas de vídeo. Ao criar um evento no Google Agenda, dá para incluir o link do Meet.'},
+{m:'inf',q:'No Google Drive, ao compartilhar um arquivo com "Qualquer pessoa com o link" como Leitor:',o:['qualquer pessoa pode editar o arquivo','quem tiver o link pode visualizar, mas não editar','só o dono pode abrir o arquivo','o arquivo é apagado após 24 horas'],a:1,e:'O nível de acesso (Leitor, Comentador ou Editor) vale para todos que tiverem o link. Leitor apenas visualiza.'}
+];
+Q.forEach((x,i)=>x.id=i);
+const KEY='faepa-quiz-v2';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.h=S.h||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let mode='mix',deck=[],pos=0,hits=0,order=[];
+const modes=[['mix','Simulado misto (30)'],...Object.entries(M)];
+function tabs(){$('tabs').innerHTML=modes.map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===mode}">${v}</button>`).join('')}
+function start(m,list){mode=m;tabs();
+  deck=list||(m==='mix'?Object.keys(M).flatMap(k=>shuf(Q.filter(x=>x.m===k)).slice(0,10)).sort(()=>Math.random()-.5):shuf(Q.filter(x=>x.m===m)));
+  pos=0;hits=0;show()}
+function show(){
+  if(!deck.length){$('quiz').innerHTML='<div class="done"><h2>Nenhum erro para refazer</h2><p>Você ainda não errou nenhuma questão. Escolha uma matéria acima.</p></div>';return}
+  if(pos>=deck.length){const p=Math.round(hits/deck.length*100);
+    $('quiz').innerHTML=`<div class="done"><h2>${hits} de ${deck.length} certas (${p}%)</h2><p>${p>=70?'Bom resultado. Lembre: passam para a análise de currículo os 120 candidatos com maior nota.':'Revise as explicações e refaça os erros. Passam para a análise de currículo os 120 candidatos com maior nota.'}</p><div class="acts"><button class="btn" id="again">Fazer de novo</button><button class="btn alt" id="toerr">Refazer só os erros</button></div></div>`;
+    $('again').onclick=()=>start(mode);$('toerr').onclick=errs;return}
+  const q=deck[pos];order=shuf([0,1,2,3]);
+  $('quiz').innerHTML=`<div class="qhead"><span>${M[q.m]}</span><span>Questão ${pos+1} de ${deck.length}</span></div>
+  <div class="qbody"><p class="qtext">${esc(q.q)}</p><div class="opts">${order.map((o,i)=>`<button class="opt" data-o="${o}"><span class="l">${'ABCD'[i]}</span><span>${esc(q.o[o])}</span></button>`).join('')}</div><div id="fb"></div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(q,+b.dataset.o));
+}
+function answer(q,o){
+  const ok=o===q.a;if(ok)hits++;
+  S.h[q.id]=S.h[q.id]||[0,0];S.h[q.id][0]++;if(ok)S.h[q.id][1]++;S.h[q.id][2]=ok?1:0;save();
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===q.a)b.classList.add('ok');else if(v===o)b.classList.add('no')});
+  const right=order.indexOf(q.a);
+  $('fb').innerHTML=`<div class="exp"><b>${ok?'Certo!':'Errado. Resposta: '+'ABCD'[right]}</b>${esc(q.e)}</div><div class="acts"><button class="btn" id="next">${pos+1<deck.length?'Próxima':'Ver resultado'}</button></div>`;
+  $('next').onclick=()=>{pos++;show()};$('next').focus();score();
+}
+function errs(){start(mode,shuf(Q.filter(x=>S.h[x.id]&&S.h[x.id][2]===0)))}
+function score(){let T=0,C=0;
+  $('score').innerHTML=Object.entries(M).map(([k,v])=>{const qs=Q.filter(x=>x.m===k);let t=0,c=0,seen=0;
+    qs.forEach(x=>{const h=S.h[x.id];if(h){t+=h[0];c+=h[1];seen++}});T+=t;C+=c;const p=t?Math.round(c/t*100):0;
+    return `<div class="row"><span>${v}</span><strong>${t?p+'%':'–'}</strong><div class="bar"><i style="width:${p}%"></i></div><small>${c} acertos em ${t} respostas · ${seen} de ${qs.length} questões vistas</small></div>`}).join('');
+  $('tot').textContent=T?Math.round(C/T*100)+'%':'–';$('totn').textContent=T?`(${C}/${T})`:'';
+}
+$('errs').onclick=errs;
+$('reset').onclick=e=>{const b=e.currentTarget;if(b.dataset.c){S={h:{}};save();score();b.textContent='Zerar placar';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Clique de novo para confirmar'}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)start(b.dataset.m)};
+const now=new Date(),exam=new Date(2026,11,20),d=Math.ceil((exam-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$('days').textContent=d>0?d:(d===0?'Hoje':'–');$('dlabel').textContent=d===1?'dia':d>1?'dias':(d===0?'boa prova!':'');
+const R=document.documentElement,TK='faepa-theme';
+const isDark=()=>R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+const lbl=()=>$('theme').textContent=isDark()?'Tema claro':'Tema escuro';
+try{const t=localStorage.getItem(TK);if(t)R.dataset.theme=t}catch(e){}
+lbl();$('theme').onclick=()=>{const t=isDark()?'light':'dark';R.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(e){}lbl()};
+new MutationObserver(lbl).observe(R,{attributes:true,attributeFilter:['data-theme']});
+score();start('mix');
+}
+</script>
+</body>
+</html>
