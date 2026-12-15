@@ -161,6 +161,28 @@ aside{padding:16px}
 .tbl{font-size:13px}.tbl th,.tbl td{padding:8px 3px}.tbl small{display:none}
 .lg{display:none}.sh{display:inline}
 }
+.pal{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:16px}
+.pal svg{width:132px;height:132px;overflow:visible}
+.bub{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.4;box-shadow:0 4px 14px rgb(0 0 0/.06);min-height:48px;width:100%}
+.bub::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+.bub b{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:2px}
+.bub.ok{border-color:var(--ok)}.bub.ok::after{border-color:var(--ok)}
+.bub.no{border-color:var(--bad)}.bub.no::after{border-color:var(--bad)}
+.bub.in{animation:bubin .35s ease}
+@keyframes bubin{from{opacity:0;transform:translateY(6px) scale(.96)}}
+.pet .eyes{animation:blink 4.5s infinite;transform-origin:60px 66px}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.pet.hop{animation:hop .6s ease}
+@keyframes hop{30%{transform:translateY(-14px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
+.pet.sad{animation:sad .6s ease}
+@keyframes sad{25%{transform:rotate(-6deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+.pet.party{animation:party .9s ease}
+@keyframes party{20%{transform:translateY(-16px) rotate(-8deg)}45%{transform:translateY(0) rotate(0)}65%{transform:translateY(-10px) rotate(8deg)}}
+.pet{transform-origin:60px 110px}
+@media(min-width:1101px){main .wrap{grid-template-columns:170px minmax(0,1.6fr) minmax(0,1fr)}}
+@media(max-width:1100px){.pal{grid-column:1/-1;flex-direction:row-reverse;justify-content:flex-end;position:static;gap:14px}.pal svg{width:84px;height:84px;flex:none}
+.bub::after{left:-8px;top:50%;bottom:auto;transform:translateY(-50%) rotate(135deg)}}
+@media(max-width:600px){.pal svg{width:64px;height:64px}.bub{font-size:14px;padding:9px 12px;min-height:0}.pal{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -172,6 +194,18 @@ aside{padding:16px}
 </div></header>
 <nav><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
+  <div class="pal" id="pal" aria-live="polite">
+  <div class="bub" id="bub"><b>Pasti</b><span id="say">Oi! Eu sou a Pasti. Vamos estudar juntos?</span></div>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><g class="pet" id="pet">
+    <ellipse cx="60" cy="114" rx="34" ry="4" fill="currentColor" opacity=".08"/>
+    <path d="M18 34q0-8 8-8h22l8 8h38q8 0 8 8v58q0 10-10 10H28q-10 0-10-10z" fill="#e9a93a"/>
+    <path d="M14 48q0-8 8-8h76q8 0 8 8v52q0 10-10 10H24q-10 0-10-10z" fill="#f8c95a"/>
+    <rect x="34" y="30" width="40" height="18" rx="3" fill="#fff" opacity=".9"/>
+    <path d="M40 36h28M40 41h20" stroke="#c9ccd3" stroke-width="2" stroke-linecap="round"/>
+    <g id="face"></g>
+    <path d="M14 82q-10 4-8 14M106 82q10 4 8 14" stroke="#e9a93a" stroke-width="5" stroke-linecap="round" fill="none" id="arms"/>
+  </g></svg>
+</div>
   <section class="card" id="quiz" aria-live="polite"></section>
   <aside>
     <h2>Placar por matéria</h2>
@@ -292,7 +326,8 @@ const sessions={};let mode='mix',cur=null,streak=0;
 function newSession(m,list){const deck=list||(m==='mix'?shuf(Object.keys(M).flatMap(k=>shuf(Q.filter(x=>x.m===k)).slice(0,10))):shuf(Q.filter(x=>x.m===m)));
   return {m,deck,ord:deck.map(()=>shuf([0,1,2,3])),ans:deck.map(()=>null),pos:0,done:false}}
 function tabs(){$('tabs').innerHTML=modes.map(([k,v])=>`<button data-m="${k}" aria-pressed="${k===mode}">${v}</button>`).join('')+(mode==='err'?'<button data-m="err" aria-pressed="true">Revisão de erros</button>':'')}
-function openM(m,fresh,list){mode=m;if(fresh||!sessions[m])sessions[m]=newSession(m,list);cur=sessions[m];streak=0;tabs();show()}
+function openM(m,fresh,list){mode=m;if(fresh||!sessions[m])sessions[m]=newSession(m,list);cur=sessions[m];streak=0;tabs();show();
+  if(m==='err')cur.deck.length?say('err','think'):say('empty','party','hop');else say('start','idle','hop',{d:Math.max(0,d)})}
 const stats=()=>{const a=cur.ans.filter(x=>x!==null).length,h=cur.ans.filter((x,i)=>x!==null&&x===cur.deck[i].a).length;return{a,h,n:cur.deck.length}};
 function dots(){return `<div class="dots" role="list">${cur.deck.map((q,i)=>{const v=cur.ans[i];const c=v===null?'':v===q.a?'ok':'no';return `<button role="listitem" class="dot ${c}${i===cur.pos?' on':''}" data-i="${i}" aria-label="Ir para a questão ${i+1}">${i+1}</button>`}).join('')}</div>`}
 function toTop(){const r=$('quiz').getBoundingClientRect();if(r.top<0)$('quiz').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}
@@ -306,7 +341,7 @@ function show(dir){
   <div class="navq"><button class="btn alt" id="prev" ${i?'':'disabled'}>Anterior</button>${st.a<st.n?'<button class="btn alt" id="end">Encerrar</button>':''}<button class="btn ${v===null&&st.a<st.n?'alt':''}" id="next">${nextLbl(i,v)}</button></div>
   ${dots()}<p class="keys">Atalhos: A a D para responder, setas para navegar.</p></div>`;
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.o,b));
-  $('prev').onclick=()=>go(i-1,'back');$('next').onclick=()=>{const t=stats();(t.a===t.n||cur.pos+1>=t.n)?finish():go(cur.pos+1,'fwd')};if($('end'))$('end').onclick=finish;
+  $('prev').onclick=()=>go(i-1,'back');$('next').onclick=()=>{const t=stats(),sk=cur.ans[cur.pos]===null;(t.a===t.n||cur.pos+1>=t.n)?finish():go(cur.pos+1,'fwd');if(sk&&!cur.done)say('skip','think')};if($('end'))$('end').onclick=finish;
   document.querySelectorAll('.dot').forEach(b=>b.onclick=()=>go(+b.dataset.i,+b.dataset.i<i?'back':'fwd'));
   if(v!==null)mark(false);
 }
@@ -329,6 +364,7 @@ function answer(o){
   const sk=document.querySelector('.streak');if(streak>1){if(sk){sk.textContent=streak+' seguidas';sk.classList.remove('bump');void sk.offsetWidth;sk.classList.add('bump')}else document.querySelector('.qhead').insertAdjacentHTML('beforeend',`<span class="streak bump">${streak} seguidas</span>`)}else if(sk)sk.remove();
   const d=document.querySelector(`.dot[data-i="${i}"]`);d.classList.add(ok?'ok':'no');
   mark(true);score();
+  if(ok&&streak>=3&&streak%2===1)say('streak','party','party',{n:streak});else if(ok)say('ok','ok','hop');else say('no','no','sad');
 }
 function finish(){cur.done=true;result();toTop()}
 function result(){
@@ -341,6 +377,7 @@ function result(){
   $('again').onclick=()=>openM(mode,true,mode==='err'?cur.deck.filter((q,i)=>cur.ans[i]!==q.a):null);$('toerr').onclick=errs;
   document.querySelectorAll('.dot').forEach(b=>b.onclick=()=>{cur.done=false;go(+b.dataset.i)});
   if(p>=70&&st.a>=5&&!calm)confetti();
+  if(st.a)say(p>=70?'high':p>=50?'mid':'low',p>=70?'party':p>=50?'ok':'no',p>=70?'party':'hop',{p});
 }
 function rtab(){const ks=Object.keys(M).filter(k=>cur.deck.some(q=>q.m===k));
   const r=ks.map(k=>{let c=0,e=0,p=0;cur.deck.forEach((q,i)=>{if(q.m!==k)return;const v=cur.ans[i];if(v===null)p++;else if(v===q.a)c++;else e++});return `<tr><td><span class="lg">${M[k]}</span><span class="sh">${SH[k]}</span></td><td class="c">${c}</td><td class="e">${e}</td><td>${p}</td><td>${c+e?Math.round(c/(c+e)*100)+'%':'–'}</td></tr>`}).join('');
@@ -360,6 +397,31 @@ function score(){let T=0,C=0;
 
 const SER=[['pt','--s1'],['mat','--s2'],['inf','--s3']],SH={pt:'Port.',mat:'Mat.',inf:'Info.'};
 let pts=[];
+
+const FACE={
+ idle:'<g class="eyes"><ellipse cx="46" cy="66" rx="4.5" ry="6" fill="#2b2118"/><ellipse cx="74" cy="66" rx="4.5" ry="6" fill="#2b2118"/><circle cx="47.5" cy="63.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="63.5" r="1.6" fill="#fff"/></g><path d="M54 80q6 5 12 0" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>',
+ ok:'<path d="M40 68q6-8 12 0M68 68q6-8 12 0" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M50 78q10 12 20 0z" fill="#2b2118"/><path d="M55 82q5 4 10 0" fill="#ff8fa3"/>',
+ no:'<g class="eyes"><ellipse cx="46" cy="68" rx="4" ry="5" fill="#2b2118"/><ellipse cx="74" cy="68" rx="4" ry="5" fill="#2b2118"/></g><path d="M39 60l12-4M81 60l-12-4" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/><path d="M53 85q7-6 14 0" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M82 72q3 6 0 8q-3-2 0-8z" fill="#7cc4ff"/>',
+ party:'<path d="M46 60l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z M74 60l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#2b2118"/><path d="M48 78q12 16 24 0z" fill="#2b2118"/><path d="M54 83q6 5 12 0" fill="#ff8fa3"/>',
+ think:'<g class="eyes"><ellipse cx="46" cy="64" rx="4.5" ry="6" fill="#2b2118"/><ellipse cx="74" cy="64" rx="4.5" ry="6" fill="#2b2118"/><circle cx="47.5" cy="61" r="1.6" fill="#fff"/><circle cx="75.5" cy="61" r="1.6" fill="#fff"/></g><path d="M55 81h10" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>'};
+const CHEEKS='<ellipse cx="36" cy="76" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/><ellipse cx="84" cy="76" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>';
+const FALAS={
+ start:['Bora treinar! Fico aqui torcendo por você.','Respira fundo e vamos lá!','Faltam {d} dias. Cada questão conta!','Uma questão de cada vez. Você consegue!'],
+ ok:['Acertou! Mandou bem.','Isso aí! Que mira certeira.','Certinho! Bora pra próxima?','Boa! Essa a banca não te pega.','Arrasou!','Exatamente isso!'],
+ no:['Quase! Lê a explicação com calma.','Errar aqui é acertar no dia 20.','Tudo bem, essa pegadinha é clássica.','Anota essa e segue firme!','Sem estresse, agora você já sabe.'],
+ streak:['{n} seguidas! Tá pegando fogo.','{n} acertos seguidos! Você tá voando.','Sequência de {n}! Ninguém te segura.'],
+ skip:['Pulou? Sem problema, depois a gente volta.','Guarda essa para depois.','Tudo bem, voltamos nela no final.'],
+ high:['{p}% de acerto! Que orgulho de você.','{p}%! O dia 20 que se prepare.','Mandou muito: {p}%!'],
+ mid:['{p}%. Tá no caminho! Refaz os erros que sobe.','{p}% de acerto. Mais um simulado e você chega lá.'],
+ low:['{p}%. Calma, revisa as explicações e tenta de novo.','{p}% hoje. Amanhã é outro dia. Eu acredito em você!'],
+ err:['Hora de caçar os erros. Você consegue!','Revisão é onde a nota sobe. Bora!'],
+ empty:['Nenhum erro guardado. Que orgulho!']};
+let lastF='';
+function say(kind,face,anim,vars){const L=FALAS[kind];let t=L[Math.floor(Math.random()*L.length)];if(L.length>1&&t===lastF)t=L[(L.indexOf(t)+1)%L.length];lastF=t;
+  t=t.replace(/\{(\w)\}/g,(_,k)=>(vars||{})[k]??'');
+  $('face').innerHTML=CHEEKS+FACE[face||'idle'];$('say').textContent=t;
+  const b=$('bub');b.className='bub '+(face==='ok'||face==='party'?'ok':face==='no'?'no':'');
+  if(!calm){void b.offsetWidth;b.classList.add('in');const p=$('pet');p.classList.remove('hop','sad','party');if(anim){void p.getBoundingClientRect();p.classList.add(anim)}}}
 function evo(){const svg=$('chart'),tb=$('evotbl'),days=Object.keys(S.d||{}).sort();
   if(!days.length){svg.style.display='none';tb.innerHTML='';$('evosub').textContent='Responda algumas questões para ver sua evolução aqui. Os resultados ficam guardados por dia neste navegador.';return}
   svg.style.display='';
