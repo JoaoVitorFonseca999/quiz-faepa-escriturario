@@ -131,6 +131,36 @@ footer .wrap{padding-block:8px 28px;font-size:14px;color:var(--mut);text-align:c
 .rtab th:first-child,.rtab td:first-child{text-align:left}
 .rtab th{color:var(--mut);font-weight:600;font-size:13px}
 .rtab .c{color:var(--ok);font-weight:600}.rtab .e{color:var(--bad);font-weight:600}
+.sh{display:none}
+@media(max-width:600px){
+.wrap{padding:0 12px}
+header .wrap{padding-block:18px;gap:12px}
+header h1{font-size:28px}
+header p{font-size:14px;margin-top:6px}
+.top{justify-self:stretch;display:flex;gap:8px}
+.count{flex:1;display:flex;align-items:baseline;gap:6px;padding:8px 14px;text-align:left;border-radius:12px}
+.count b{display:inline;font-size:24px}
+#theme{padding:0 14px;font-size:14px}
+nav .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-block:12px 0}
+nav button{padding:0 8px;font-size:14px}
+main .wrap{gap:14px;padding-block:12px 16px}
+.qhead{padding:10px 14px;font-size:13px}
+.qbody{padding:16px 14px}
+.qtext{font-size:17px}
+.opt{padding:10px 12px;font-size:15px}
+.navq{gap:6px}.navq .btn{flex:1;padding:0 8px}
+.dots{gap:6px}.dot{width:38px;height:38px}
+.done{padding:20px 14px}.done h2{font-size:22px}
+.res{gap:14px;flex-wrap:nowrap}.ring{width:84px}
+.rtab{font-size:13px}.rtab th,.rtab td{padding:8px 3px}.rtab th{font-size:12px}
+.acts .btn{flex:1}
+aside{padding:16px}
+.evo .card{padding:16px 14px}
+.evo h2{font-size:20px}.evo .sub{font-size:14px}
+#chart{height:220px}
+.tbl{font-size:13px}.tbl th,.tbl td{padding:8px 3px}.tbl small{display:none}
+.lg{display:none}.sh{display:inline}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -313,7 +343,7 @@ function result(){
   if(p>=70&&st.a>=5&&!calm)confetti();
 }
 function rtab(){const ks=Object.keys(M).filter(k=>cur.deck.some(q=>q.m===k));
-  const r=ks.map(k=>{let c=0,e=0,p=0;cur.deck.forEach((q,i)=>{if(q.m!==k)return;const v=cur.ans[i];if(v===null)p++;else if(v===q.a)c++;else e++});return `<tr><td>${M[k]}</td><td class="c">${c}</td><td class="e">${e}</td><td>${p}</td><td>${c+e?Math.round(c/(c+e)*100)+'%':'–'}</td></tr>`}).join('');
+  const r=ks.map(k=>{let c=0,e=0,p=0;cur.deck.forEach((q,i)=>{if(q.m!==k)return;const v=cur.ans[i];if(v===null)p++;else if(v===q.a)c++;else e++});return `<tr><td><span class="lg">${M[k]}</span><span class="sh">${SH[k]}</span></td><td class="c">${c}</td><td class="e">${e}</td><td>${p}</td><td>${c+e?Math.round(c/(c+e)*100)+'%':'–'}</td></tr>`}).join('');
   return `<div class="scroll"><table class="rtab"><thead><tr><th>Matéria</th><th>Certas</th><th>Erradas</th><th>Puladas</th><th>Acerto</th></tr></thead><tbody>${r}</tbody></table></div>`}
 function confetti(){const box=document.createElement('div');box.className='conf';const cs=['#2563eb','#16a34a','#f59e0b','#ec4899','#06b6d4'];
   box.innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${Math.random()*100}%;background:${cs[i%5]};animation-delay:${Math.random()*.4}s;--x:${(Math.random()-.5)*160}px;--r:${Math.random()*720}deg"></i>`).join('');
@@ -328,15 +358,15 @@ function score(){let T=0,C=0;
   if(typeof evo==='function')evo();
 }
 
-const SER=[['pt','--s1'],['mat','--s2'],['inf','--s3']];
+const SER=[['pt','--s1'],['mat','--s2'],['inf','--s3']],SH={pt:'Port.',mat:'Mat.',inf:'Info.'};
 let pts=[];
 function evo(){const svg=$('chart'),tb=$('evotbl'),days=Object.keys(S.d||{}).sort();
   if(!days.length){svg.style.display='none';tb.innerHTML='';$('evosub').textContent='Responda algumas questões para ver sua evolução aqui. Os resultados ficam guardados por dia neste navegador.';return}
   svg.style.display='';
   let tt=0,tc=0;days.forEach(d=>Object.values(S.d[d]).forEach(x=>{tt+=x[0];tc+=x[1]}));
   $('evosub').textContent=`${days.length} ${days.length>1?'dias':'dia'} de estudo, ${tt} respostas, ${Math.round(tc/tt*100)}% de acerto no total. Percentual de acertos por matéria em cada dia.`;
-  tb.innerHTML='<thead><tr><th>Dia</th>'+SER.map(([k])=>`<th>${M[k]}</th>`).join('')+'<th>Total</th></tr></thead><tbody>'+days.slice().reverse().map(d=>{let t=0,c=0;const cells=SER.map(([k])=>{const x=S.d[d][k];if(!x)return '<td>–</td>';t+=x[0];c+=x[1];return `<td>${Math.round(x[1]/x[0]*100)}% <small>(${x[1]}/${x[0]})</small></td>`}).join('');return `<tr><td>${fmtD(d)}</td>${cells}<td><b>${Math.round(c/t*100)}%</b></td></tr>`}).join('')+'</tbody>';
-  const W=svg.clientWidth,H=260,L=40,Rg=96,T=12,B=28,pw=Math.max(10,W-L-Rg),ph=H-T-B;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  tb.innerHTML='<thead><tr><th>Dia</th>'+SER.map(([k])=>`<th><span class="lg">${M[k]}</span><span class="sh">${SH[k]}</span></th>`).join('')+'<th>Total</th></tr></thead><tbody>'+days.slice().reverse().map(d=>{let t=0,c=0;const cells=SER.map(([k])=>{const x=S.d[d][k];if(!x)return '<td>–</td>';t+=x[0];c+=x[1];return `<td>${Math.round(x[1]/x[0]*100)}% <small>(${x[1]}/${x[0]})</small></td>`}).join('');return `<tr><td>${fmtD(d)}</td>${cells}<td><b>${Math.round(c/t*100)}%</b></td></tr>`}).join('')+'</tbody>';
+  const W=svg.clientWidth,sm=W<420,H=sm?220:260,L=40,Rg=sm?70:96,T=12,B=28,pw=Math.max(10,W-L-Rg),ph=H-T-B;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   const x=i=>L+(days.length===1?pw/2:i*pw/(days.length-1)),y=v=>T+ph*(1-v/100);
   let g=[0,25,50,75,100].map(v=>`<line class="grid" x1="${L}" x2="${L+pw}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('');
   const step=Math.ceil(days.length/Math.max(1,Math.floor(pw/56)));
@@ -348,14 +378,14 @@ function evo(){const svg=$('chart'),tb=$('evotbl'),days=Object.keys(S.d||{}).sor
     g+=ps.map(p=>`<circle class="pt" r="5" cx="${x(p.i)}" cy="${y(p.v)}" style="fill:${col}"/>`).join('');
     const e=ps[ps.length-1];ends.push({k,col,x:x(e.i),y:y(e.v),v:e.v})});
   ends.sort((a,b)=>a.y-b.y);for(let j=1;j<ends.length;j++)if(ends[j].y-ends[j-1].y<15)ends[j].y=ends[j-1].y+15;
-  g+=ends.map(e=>`<text class="lab" x="${e.x+10}" y="${e.y+4}">${M[e.k].slice(0,4)}. ${Math.round(e.v)}%</text>`).join('');
+  g+=ends.map(e=>`<text class="lab" x="${e.x+10}" y="${e.y+4}">${SH[e.k]} ${Math.round(e.v)}%</text>`).join('');
   g+=`<line class="cross" id="cross" y1="${T}" y2="${T+ph}" style="display:none"/>`;
   svg.innerHTML=g;
   svg.onpointermove=ev=>{const r=svg.getBoundingClientRect(),mx=ev.clientX-r.left;let bi=0,bd=1e9;days.forEach((d,i)=>{const dd=Math.abs(x(i)-mx);if(dd<bd){bd=dd;bi=i}});
     const cr=$('cross');cr.style.display='';cr.setAttribute('x1',x(bi));cr.setAttribute('x2',x(bi));
     const tp=$('tip');tp.innerHTML=`<b>${fmtD(days[bi])}</b>`+SER.map(([k,c])=>{const v=S.d[days[bi]][k];return `<div><i style="background:var(${c})"></i>${M[k]}: ${v?Math.round(v[1]/v[0]*100)+'% ('+v[1]+'/'+v[0]+')':'sem respostas'}</div>`}).join('');
     tp.style.display='block';const host=$('evo').getBoundingClientRect();let lx=r.left-host.left+x(bi)+14;if(lx+tp.offsetWidth>host.width-8)lx=r.left-host.left+x(bi)-tp.offsetWidth-14;tp.style.left=Math.max(8,lx)+'px';tp.style.top=(r.top-host.top+T+10)+'px'};
-  svg.onpointerleave=()=>{$('tip').style.display='none';const cr=$('cross');if(cr)cr.style.display='none'};
+  svg.onpointerdown=svg.onpointermove;svg.onpointerleave=()=>{$('tip').style.display='none';const cr=$('cross');if(cr)cr.style.display='none'};
 }
 const evoRO=new ResizeObserver(()=>evo());evoRO.observe($('chart'));
 $('errs').onclick=errs;
