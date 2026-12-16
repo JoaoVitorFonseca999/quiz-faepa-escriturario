@@ -170,7 +170,8 @@ aside{padding:16px}
 .bub.no{border-color:var(--bad)}.bub.no::after{border-color:var(--bad)}
 .bub.in{animation:bubin .35s ease}
 @keyframes bubin{from{opacity:0;transform:translateY(6px) scale(.96)}}
-.pet .eyes{animation:blink 4.5s infinite;transform-origin:60px 66px}
+.pet .eyes{animation:blink 4.5s infinite;transform-origin:60px 62px}
+.pal svg{--cl:light-dark(rgb(0 0 0/.22),rgb(255 255 255/.45))}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .pet.hop{animation:hop .6s ease}
 @keyframes hop{30%{transform:translateY(-14px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
@@ -195,16 +196,8 @@ aside{padding:16px}
 <nav><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
   <div class="pal" id="pal" aria-live="polite">
-  <div class="bub" id="bub"><b>Pasti</b><span id="say">Oi! Eu sou a Pasti. Vamos estudar juntos?</span></div>
-  <svg viewBox="0 0 120 120" aria-hidden="true"><g class="pet" id="pet">
-    <ellipse cx="60" cy="114" rx="34" ry="4" fill="currentColor" opacity=".08"/>
-    <path d="M18 34q0-8 8-8h22l8 8h38q8 0 8 8v58q0 10-10 10H28q-10 0-10-10z" fill="#e9a93a"/>
-    <path d="M14 48q0-8 8-8h76q8 0 8 8v52q0 10-10 10H24q-10 0-10-10z" fill="#f8c95a"/>
-    <rect x="34" y="30" width="40" height="18" rx="3" fill="#fff" opacity=".9"/>
-    <path d="M40 36h28M40 41h20" stroke="#c9ccd3" stroke-width="2" stroke-linecap="round"/>
-    <g id="face"></g>
-    <path d="M14 82q-10 4-8 14M106 82q10 4 8 14" stroke="#e9a93a" stroke-width="5" stroke-linecap="round" fill="none" id="arms"/>
-  </g></svg>
+  <div class="bub" id="bub"><b id="catname">Gatinho</b><span id="say">Oi! Vamos estudar juntos?</span></div>
+  <svg viewBox="0 0 120 120" aria-hidden="true"><g class="pet" id="pet"><g id="cat"></g><g id="face"></g></g></svg>
 </div>
   <section class="card" id="quiz" aria-live="polite"></section>
   <aside>
@@ -398,13 +391,40 @@ function score(){let T=0,C=0;
 const SER=[['pt','--s1'],['mat','--s2'],['inf','--s3']],SH={pt:'Port.',mat:'Mat.',inf:'Info.'};
 let pts=[];
 
-const FACE={
- idle:'<g class="eyes"><ellipse cx="46" cy="66" rx="4.5" ry="6" fill="#2b2118"/><ellipse cx="74" cy="66" rx="4.5" ry="6" fill="#2b2118"/><circle cx="47.5" cy="63.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="63.5" r="1.6" fill="#fff"/></g><path d="M54 80q6 5 12 0" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/>',
- ok:'<path d="M40 68q6-8 12 0M68 68q6-8 12 0" stroke="#2b2118" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M50 78q10 12 20 0z" fill="#2b2118"/><path d="M55 82q5 4 10 0" fill="#ff8fa3"/>',
- no:'<g class="eyes"><ellipse cx="46" cy="68" rx="4" ry="5" fill="#2b2118"/><ellipse cx="74" cy="68" rx="4" ry="5" fill="#2b2118"/></g><path d="M39 60l12-4M81 60l-12-4" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/><path d="M53 85q7-6 14 0" stroke="#2b2118" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M82 72q3 6 0 8q-3-2 0-8z" fill="#7cc4ff"/>',
- party:'<path d="M46 60l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z M74 60l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#2b2118"/><path d="M48 78q12 16 24 0z" fill="#2b2118"/><path d="M54 83q6 5 12 0" fill="#ff8fa3"/>',
- think:'<g class="eyes"><ellipse cx="46" cy="64" rx="4.5" ry="6" fill="#2b2118"/><ellipse cx="74" cy="64" rx="4.5" ry="6" fill="#2b2118"/><circle cx="47.5" cy="61" r="1.6" fill="#fff"/><circle cx="75.5" cy="61" r="1.6" fill="#fff"/></g><path d="M55 81h10" stroke="#2b2118" stroke-width="3" stroke-linecap="round"/>'};
-const CHEEKS='<ellipse cx="36" cy="76" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/><ellipse cx="84" cy="76" rx="6" ry="3.5" fill="#ff8fa3" opacity=".7"/>';
+const CATS=[
+ {n:'Olivinha',a:'a',fur:'#9aa0a8',pat:'#f6f5f2',eye:'#8cc152',ink:'#2b2b2b',muz:1,chest:1},
+ {n:'Cenoura',a:'o',fur:'#f29a3e',pat:'#fff1dc',str:'#d4721f',eye:'#7cb342',ink:'#3a2414',chest:1,big:1},
+ {n:'Branca',a:'a',fur:'#fbfbfa',eye:'#5fb0e8',ink:'#3a3a3a'},
+ {n:'Pimentinha',a:'a',fur:'#242428',eye:'#f2c94c',ink:'#f3ead8',nose:'#d98a9b'},
+ {n:'Costelinha',a:'a',fur:'#8f8b85',str:'#55514b',eye:'#b5cc5a',ink:'#2b2b2b',muz:1,pat:'#d9d5cf'}];
+const CAT=CATS[Math.floor(Math.random()*CATS.length)];
+function drawCat(c){const f=c.fur,cl='var(--cl)',ear=(x)=>x;
+  const stripes=c.str?`<g stroke="${c.str}" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M52 37l2 8M60 35v9M68 37l-2 8M27 60h8M27 67h7M93 60h-8M93 67h-7M44 88q-3 6 0 12M56 84v8M68 85v7M78 89q3 6 0 11"/></g>`:'';
+  $('cat').innerHTML=`<g transform="${c.big?'translate(60 114) scale(1.1) translate(-60 -114)':''}">
+  <ellipse cx="60" cy="114" rx="34" ry="4" fill="currentColor" opacity=".1"/>
+  <path d="M84 104q24 0 20-26q-2-9-9-6" stroke="${cl}" stroke-width="11" fill="none" stroke-linecap="round"/>
+  <path d="M84 104q24 0 20-26q-2-9-9-6" stroke="${f}" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="97" rx="28" ry="17" fill="${f}" stroke="${cl}" stroke-width="1.5"/>
+  ${c.chest?`<ellipse cx="60" cy="99" rx="13" ry="12" fill="${c.pat}"/>`:''}
+  <ellipse cx="48" cy="110" rx="7" ry="4.5" fill="${c.pat||f}" stroke="${cl}" stroke-width="1.5"/><ellipse cx="72" cy="110" rx="7" ry="4.5" fill="${c.pat||f}" stroke="${cl}" stroke-width="1.5"/>
+  <path d="M28 50L32 20L52 38zM92 50L88 20L68 38z" fill="${f}" stroke="${cl}" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M33 40L35 28L45 37zM87 40L85 28L75 37z" fill="#f4a7b6"/>
+  <ellipse cx="60" cy="62" rx="34" ry="28" fill="${f}" stroke="${cl}" stroke-width="1.5"/>
+  ${c.muz?`<path d="M60 44q-6 14-16 22q-4 14 16 14q20 0 16-14q-10-8-16-22z" fill="${c.pat}"/>`:''}
+  ${stripes}</g>`}
+const g=(c)=>({
+ idle:`<g class="eyes"><ellipse cx="47" cy="62" rx="5.5" ry="6.5" fill="${c.eye}"/><ellipse cx="73" cy="62" rx="5.5" ry="6.5" fill="${c.eye}"/><ellipse cx="47" cy="62" rx="2" ry="5" fill="#141414"/><ellipse cx="73" cy="62" rx="2" ry="5" fill="#141414"/><circle cx="48.8" cy="59.5" r="1.6" fill="#fff"/><circle cx="74.8" cy="59.5" r="1.6" fill="#fff"/></g>`,
+ ok:`<path d="M41 64q6-8 12 0M67 64q6-8 12 0" stroke="${c.ink}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+ no:`<g class="eyes"><ellipse cx="47" cy="64" rx="4.5" ry="5" fill="${c.eye}"/><ellipse cx="73" cy="64" rx="4.5" ry="5" fill="${c.eye}"/><ellipse cx="47" cy="65" rx="1.8" ry="3.5" fill="#141414"/><ellipse cx="73" cy="65" rx="1.8" ry="3.5" fill="#141414"/></g><path d="M40 56l11-4M80 56l-11-4" stroke="${c.ink}" stroke-width="2.6" stroke-linecap="round"/><path d="M82 68q3 6 0 8q-3-2 0-8z" fill="#7cc4ff"/>`,
+ party:`<path d="M47 55l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7zM73 55l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="${c.eye}" stroke="${c.ink}" stroke-width="1"/>`,
+ think:`<g class="eyes"><ellipse cx="47" cy="62" rx="5.5" ry="6.5" fill="${c.eye}"/><ellipse cx="73" cy="62" rx="5.5" ry="6.5" fill="${c.eye}"/><ellipse cx="49" cy="63" rx="2" ry="4.5" fill="#141414"/><ellipse cx="75" cy="63" rx="2" ry="4.5" fill="#141414"/><path d="M40 60q7-6 14 0V54H40zM66 60q7-6 14 0V54H66z" fill="${c.fur}"/><path d="M40.5 59.5q6.5-5 13 0M66.5 59.5q6.5-5 13 0" stroke="${c.ink}" stroke-width="2" fill="none" stroke-linecap="round"/></g>`});
+const MOUTH=(c,k)=>{const n=`<path d="M57 70h6l-3 3.5z" fill="${c.nose||'#f08ca0'}"/>`,w=`<g stroke="${c.ink}" stroke-width="1.3" opacity=".55" stroke-linecap="round"><path d="M40 72l-14-2M40 76l-14 2M80 72l14-2M80 76l14 2"/></g>`;
+  const m={idle:`<path d="M54 75q3 4 6 0q3 4 6 0" stroke="${c.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+   ok:`<path d="M53 75q7 10 14 0z" fill="#5a2630"/><path d="M56 78q4 3 8 0" fill="#f08ca0"/>`,
+   no:`<path d="M55 79q5-5 10 0" stroke="${c.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+   party:`<path d="M52 75q8 13 16 0z" fill="#5a2630"/><path d="M55.5 79q4.5 4 9 0" fill="#f08ca0"/>`,
+   think:`<path d="M56 77h8" stroke="${c.ink}" stroke-width="2.2" stroke-linecap="round"/>`}[k];
+  return n+m+w+`<ellipse cx="36" cy="72" rx="5.5" ry="3.2" fill="#ff8fa3" opacity=".55"/><ellipse cx="84" cy="72" rx="5.5" ry="3.2" fill="#ff8fa3" opacity=".55"/>`};
 const FALAS={
  start:['Bora treinar! Fico aqui torcendo por você.','Respira fundo e vamos lá!','Faltam {d} dias. Cada questão conta!','Uma questão de cada vez. Você consegue!'],
  ok:['Acertou! Mandou bem.','Isso aí! Que mira certeira.','Certinho! Bora pra próxima?','Boa! Essa a banca não te pega.','Arrasou!','Exatamente isso!'],
@@ -415,11 +435,12 @@ const FALAS={
  mid:['{p}%. Tá no caminho! Refaz os erros que sobe.','{p}% de acerto. Mais um simulado e você chega lá.'],
  low:['{p}%. Calma, revisa as explicações e tenta de novo.','{p}% hoje. Amanhã é outro dia. Eu acredito em você!'],
  err:['Hora de caçar os erros. Você consegue!','Revisão é onde a nota sobe. Bora!'],
- empty:['Nenhum erro guardado. Que orgulho!']};
+ empty:['Nenhum erro guardado. Que orgulho!'],
+ hello:['Oi! Eu sou {a} {c}. Bora treinar juntos?','Miau! {A} {c} chegou para te ajudar a estudar.','Oi, sou {a} {c}! Vou torcer por você em cada questão.']};
 let lastF='';
 function say(kind,face,anim,vars){const L=FALAS[kind];let t=L[Math.floor(Math.random()*L.length)];if(L.length>1&&t===lastF)t=L[(L.indexOf(t)+1)%L.length];lastF=t;
   t=t.replace(/\{(\w)\}/g,(_,k)=>(vars||{})[k]??'');
-  $('face').innerHTML=CHEEKS+FACE[face||'idle'];$('say').textContent=t;
+  const fk=face||'idle';$('face').innerHTML=g(CAT)[fk]+MOUTH(CAT,fk);$('say').textContent=t;
   const b=$('bub');b.className='bub '+(face==='ok'||face==='party'?'ok':face==='no'?'no':'');
   if(!calm){void b.offsetWidth;b.classList.add('in');const p=$('pet');p.classList.remove('hop','sad','party');if(anim){void p.getBoundingClientRect();p.classList.add(anim)}}}
 function evo(){const svg=$('chart'),tb=$('evotbl'),days=Object.keys(S.d||{}).sort();
@@ -465,7 +486,8 @@ const lbl=()=>$('theme').textContent=isDark()?'Tema claro':'Tema escuro';
 try{const t=localStorage.getItem(TK);if(t)R.dataset.theme=t}catch(e){}
 lbl();$('theme').onclick=()=>{const t=isDark()?'light':'dark';R.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(e){}lbl()};
 new MutationObserver(lbl).observe(R,{attributes:true,attributeFilter:['data-theme']});
-score();openM('mix');
+drawCat(CAT);$('catname').textContent=CAT.n;$('pal').setAttribute('aria-label','Mascote: '+CAT.n);
+score();openM('mix');say('hello','idle','hop',{a:CAT.a,A:CAT.a.toUpperCase(),c:CAT.n});
 }
 </script>
 </body>
