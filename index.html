@@ -181,9 +181,20 @@ aside{padding:16px}
 @keyframes party{20%{transform:translateY(-16px) rotate(-8deg)}45%{transform:translateY(0) rotate(0)}65%{transform:translateY(-10px) rotate(8deg)}}
 .pet{transform-origin:60px 110px}
 @media(min-width:1101px){main .wrap{grid-template-columns:170px minmax(0,1.6fr) minmax(0,1fr)}}
-@media(max-width:1100px){.pal{grid-column:1/-1;flex-direction:row-reverse;justify-content:flex-end;position:static;gap:14px}.pal svg{width:84px;height:84px;flex:none}
+@media(max-width:1100px){.pal{grid-column:1/-1;flex-direction:row-reverse;justify-content:flex-end;position:relative;top:0;gap:14px}.pal svg{width:84px;height:84px;flex:none}#petbtn{flex:none}
 .bub::after{left:-8px;top:50%;bottom:auto;transform:translateY(-50%) rotate(135deg)}}
 @media(max-width:600px){.pal svg{width:64px;height:64px}.bub{font-size:14px;padding:9px 12px;min-height:0}.pal{gap:10px}}
+#petbtn{background:none;border:0;padding:0;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#petbtn:hover .pet{filter:drop-shadow(0 3px 6px rgb(0 0 0/.12))}
+.bub b{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#swap{border:1px solid var(--line);background:var(--bg);border-radius:999px;font-size:12px;font-weight:600;color:var(--em);padding:3px 10px;min-height:28px}
+#swap:hover{border-color:var(--em)}
+.heart{position:absolute;pointer-events:none;width:18px;height:18px;animation:heart 1.3s ease-out forwards}
+@keyframes heart{0%{opacity:0;transform:translate(0,0) scale(.5)}15%{opacity:1}100%{opacity:0;transform:translate(var(--hx),-70px) scale(1.15)}}
+.pet.purr{animation:purr .8s ease}
+@keyframes purr{0%,100%{transform:none}10%,30%,50%,70%{transform:translateX(-1.5px) rotate(-1deg)}20%,40%,60%,80%{transform:translateX(1.5px) rotate(1deg)}}
+.pet.swap{animation:swapin .5s ease}
+@keyframes swapin{from{opacity:0;transform:scale(.6) translateY(10px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -196,8 +207,8 @@ aside{padding:16px}
 <nav><div class="wrap" id="tabs"></div></nav>
 <main><div class="wrap">
   <div class="pal" id="pal" aria-live="polite">
-  <div class="bub" id="bub"><b id="catname">Gatinho</b><span id="say">Oi! Vamos estudar juntos?</span></div>
-  <svg viewBox="0 0 120 120" aria-hidden="true"><g class="pet" id="pet"><g id="cat"></g><g id="face"></g></g></svg>
+  <div class="bub" id="bub"><b><span id="catname">Gatinho</span><button id="swap" type="button" aria-label="Trocar de gatinho">Trocar</button></b><span id="say">Oi! Vamos estudar juntos?</span></div>
+  <button id="petbtn" type="button" aria-label="Fazer carinho no gatinho"><svg viewBox="0 0 120 120" aria-hidden="true"><g class="pet" id="pet"><g id="cat"></g><g id="face"></g></g></svg></button>
 </div>
   <section class="card" id="quiz" aria-live="polite"></section>
   <aside>
@@ -301,7 +312,89 @@ const Q=[
 {m:'inf',q:'Em um buscador como o Google, para procurar exatamente a frase "processo seletivo FAEPA", deve-se:',o:['colocar a frase entre aspas','colocar a frase entre parênteses','usar o sinal de menos antes da frase','escrever a frase em letras maiúsculas'],a:0,e:'Aspas buscam a expressão exata. O sinal de menos exclui um termo (ex.: concurso -federal). Maiúsculas não mudam a busca.'},
 {m:'inf',q:'Qual aplicativo do Google é usado para criar questionários e coletar respostas, que podem ir automaticamente para uma planilha?',o:['Google Agenda','Google Formulários','Google Meet','Google Drive'],a:1,e:'Google Formulários cria pesquisas e testes, e as respostas podem ser enviadas para o Google Planilhas.'},
 {m:'inf',q:'Para fazer uma reunião por videoconferência, a ferramenta do Google Workspace indicada é:',o:['Google Meet','Google Documentos','Google Apresentações','Google Formulários'],a:0,e:'O Meet faz chamadas de vídeo. Ao criar um evento no Google Agenda, dá para incluir o link do Meet.'},
-{m:'inf',q:'No Google Drive, ao compartilhar um arquivo com "Qualquer pessoa com o link" como Leitor:',o:['qualquer pessoa pode editar o arquivo','quem tiver o link pode visualizar, mas não editar','só o dono pode abrir o arquivo','o arquivo é apagado após 24 horas'],a:1,e:'O nível de acesso (Leitor, Comentador ou Editor) vale para todos que tiverem o link. Leitor apenas visualiza.'}
+{m:'inf',q:'No Google Drive, ao compartilhar um arquivo com "Qualquer pessoa com o link" como Leitor:',o:['qualquer pessoa pode editar o arquivo','quem tiver o link pode visualizar, mas não editar','só o dono pode abrir o arquivo','o arquivo é apagado após 24 horas'],a:1,e:'O nível de acesso (Leitor, Comentador ou Editor) vale para todos que tiverem o link. Leitor apenas visualiza.'},
+{m:"pt",q:"Complete: \"O escriturário entregou o relatório ___ diretora do setor.\"",o:["à", "a", "há", "ah"],a:0,e:"\"Entregar\" pede a preposição \"a\" (entregar algo a alguém), e \"diretora\" aceita o artigo \"a\". Preposição + artigo = crase: à diretora."},
+{m:"pt",q:"Assinale a alternativa com ERRO no uso da crase:",o:["Fui à pé até o hospital.", "Refiro-me à secretária da recepção.", "A reunião começa às 8h.", "O documento foi entregue à chefia."],a:0,e:"Não há crase antes de palavra masculina: \"a pé\". Nas demais, há preposição + artigo feminino (à secretária, às 8 horas, à chefia)."},
+{m:"pt",q:"Complete: \"Trabalho aqui ___ cinco anos e, daqui ___ dois anos, pretendo fazer outro concurso.\"",o:["há / a", "a / há", "há / há", "a / a"],a:0,e:"\"Há\" (verbo haver) indica tempo passado: há cinco anos. \"A\" (preposição) indica tempo futuro ou distância: daqui a dois anos."},
+{m:"pt",q:"Complete: \"Ele não é um ___ funcionário, apenas se expressou ___ na reunião.\"",o:["mal / mau", "mau / mal", "mau / mau", "mal / mal"],a:1,e:"Mau é adjetivo, oposto de bom (mau funcionário). Mal é advérbio, oposto de bem (expressou-se mal)."},
+{m:"pt",q:"Complete: \"______ você vai levar esses prontuários?\"",o:["Onde", "Aonde", "Donde", "Em onde"],a:1,e:"\"Aonde\" é usado com verbos de movimento que pedem a preposição \"a\" (ir a algum lugar). \"Onde\" indica lugar fixo: onde você está?"},
+{m:"pt",q:"Assinale a frase correta quanto à concordância verbal:",o:["Haviam muitas pessoas na fila.", "Mais de um candidato faltou à prova.", "Fazem meses que não chove.", "Deve existir várias soluções."],a:1,e:"Com \"mais de um\", o verbo fica normalmente no singular. \"Haver\" (existir) e \"fazer\" (tempo) são impessoais: havia, faz. Já \"existir\" concorda: devem existir várias soluções."},
+{m:"pt",q:"Assinale a frase correta:",o:["Havia bastante candidatos na sala.", "Havia bastantes candidatos na sala.", "As meninas estavam bastantes cansadas.", "Eles mesmo organizaram o arquivo."],a:1,e:"\"Bastante\" com sentido de \"muitos\" é adjetivo e concorda (bastantes candidatos). Com sentido de \"muito\" é advérbio e não varia (bastante cansadas). \"Mesmo\" concorda: eles mesmos."},
+{m:"pt",q:"Segundo a norma-padrão, está correta a frase:",o:["Ele aspira o cargo de chefia.", "Ele aspira ao cargo de chefia.", "Ele aspira pelo cargo de chefia.", "Ele aspira com o cargo de chefia."],a:1,e:"\"Aspirar\" no sentido de desejar pede a preposição \"a\": aspirar ao cargo. No sentido de respirar ou sugar é direto: aspirar o ar."},
+{m:"pt",q:"Segundo a norma-padrão, está correta a frase:",o:["Chegamos no hospital às sete horas.", "Chegamos ao hospital às sete horas.", "Chegamos o hospital às sete horas.", "Chegamos para o hospital às sete horas."],a:1,e:"Verbos de movimento como \"chegar\" e \"ir\" pedem a preposição \"a\": chegar ao hospital. \"Chegar em\" é comum na fala, mas não na norma-padrão."},
+{m:"pt",q:"Segundo a norma-padrão, está correta a frase:",o:["A falta injustificada implica em advertência.", "A falta injustificada implica advertência.", "A falta injustificada implica com advertência.", "A falta injustificada implica de advertência."],a:1,e:"\"Implicar\" no sentido de acarretar é transitivo direto: implica advertência. \"Implicar em\" é uso coloquial."},
+{m:"pt",q:"Assinale a colocação pronominal correta no início da frase:",o:["Lhe entregarei o documento amanhã.", "Entregarei-lhe o documento amanhã.", "Entregar-lhe-ei o documento amanhã.", "Entregar-lhe-ei-o amanhã o documento."],a:2,e:"Não se inicia frase com pronome átono, e não há ênclise com verbo no futuro. Por isso usa-se a mesóclise: entregar-lhe-ei. Com sujeito expresso, a próclise é correta: \"Eu lhe entregarei\"."},
+{m:"pt",q:"Complete: \"Este formulário é para ___ preencher e entregar.\"",o:["mim", "eu", "me", "comigo"],a:1,e:"Antes de verbo no infinitivo, o pronome é sujeito: \"para eu preencher\". Usa-se \"mim\" quando não há verbo depois: \"é para mim\"."},
+{m:"pt",q:"Em \"O andar da fila estava lento\", a palavra \"andar\" é:",o:["verbo", "substantivo", "adjetivo", "advérbio"],a:1,e:"Antecedida de artigo (o andar), a palavra foi substantivada. É a derivação imprópria: uma palavra muda de classe sem mudar a forma."},
+{m:"pt",q:"Na frase \"Os ofícios foram enviados pelo setor de protocolo\", o termo \"pelo setor de protocolo\" é:",o:["objeto indireto", "agente da passiva", "adjunto adnominal", "sujeito"],a:1,e:"Na voz passiva analítica (foram enviados), quem pratica a ação é o agente da passiva, geralmente introduzido por \"por\" ou \"pelo\"."},
+{m:"pt",q:"Na frase \"Entreguei o ofício ao diretor\", o termo \"ao diretor\" é:",o:["objeto direto", "objeto indireto", "complemento nominal", "adjunto adverbial"],a:1,e:"\"Entregar\" é transitivo direto e indireto: entrega-se algo (o ofício, objeto direto) a alguém (ao diretor, objeto indireto, com preposição)."},
+{m:"pt",q:"Em \"Estudou o mês inteiro, mas não se sentiu seguro\", a segunda oração é:",o:["coordenada aditiva", "coordenada adversativa", "subordinada causal", "coordenada conclusiva"],a:1,e:"\"Mas\" liga orações independentes com ideia de oposição: coordenada adversativa. Outras adversativas: porém, contudo, todavia, entretanto."},
+{m:"pt",q:"Em \"Quando o paciente chegar, avise a enfermagem\", a oração destacada \"Quando o paciente chegar\" é:",o:["subordinada adverbial temporal", "subordinada adverbial condicional", "coordenada explicativa", "subordinada substantiva"],a:0,e:"\"Quando\" introduz uma circunstância de tempo para a oração principal: subordinada adverbial temporal."},
+{m:"pt",q:"Assinale a alternativa com todas as palavras escritas corretamente:",o:["ansioso, analizar, pesquiza", "ansioso, analisar, pesquisa", "ancioso, analisar, pesquisa", "ansiozo, analisar, pesquisa"],a:1,e:"Ansioso (com s, como ansiedade), analisar (vem de análise) e pesquisa (com s)."},
+{m:"pt",q:"Pelo Acordo Ortográfico vigente, qual palavra MANTÉM o acento diferencial?",o:["pára (verbo)", "pôr (verbo)", "pêlo (substantivo)", "pólo (substantivo)"],a:1,e:"O acento diferencial caiu em para, pelo e polo, mas continua em pôr (verbo, para diferenciar da preposição \"por\") e em pôde (passado)."},
+{m:"pt",q:"Assinale a grafia correta, de acordo com o Acordo Ortográfico:",o:["microondas, auto-escola, antiinflamatório", "micro-ondas, autoescola, anti-inflamatório", "micro-ondas, auto-escola, anti-inflamatório", "microondas, autoescola, antiinflamatório"],a:1,e:"Usa-se hífen quando o prefixo termina com a mesma vogal que inicia a palavra seguinte (micro-ondas, anti-inflamatório). Com vogais diferentes, junta-se: autoescola."},
+{m:"pt",q:"Assinale a frase com pontuação correta do vocativo:",o:["Senhor Carlos aguarde um momento, por favor.", "Senhor Carlos, aguarde um momento, por favor.", "Senhor, Carlos aguarde um momento por favor.", "Senhor Carlos aguarde, um momento por favor."],a:1,e:"O vocativo (a pessoa a quem se fala) é sempre separado por vírgula: \"Senhor Carlos, aguarde...\"."},
+{m:"pt",q:"Segundo o Manual de Redação da Presidência, o pronome de tratamento usado para reitores de universidade é:",o:["Vossa Excelência", "Vossa Senhoria", "Vossa Magnificência", "Vossa Eminência"],a:2,e:"Reitores recebem Vossa Magnificência. Altas autoridades (presidente, ministros, juízes) recebem Vossa Excelência, e as demais autoridades e particulares, Vossa Senhoria."},
+{m:"pt",q:"Qual característica NÃO faz parte da redação oficial?",o:["impessoalidade", "clareza e concisão", "formalidade e padronização", "linguagem rebuscada e figurada"],a:3,e:"A redação oficial deve ser impessoal, clara, concisa, formal e padronizada. Linguagem rebuscada, gírias e figuras de linguagem devem ser evitadas."},
+{m:"pt",q:"Em \"O prazo para entrega dos documentos é exíguo\", a palavra \"exíguo\" significa:",o:["longo", "escasso", "flexível", "indefinido"],a:1,e:"Exíguo = pequeno, escasso, insuficiente."},
+{m:"pt",q:"\"Os enfermeiros e os escriturários participaram do treinamento; estes assinaram a lista de presença.\"\n\nO pronome \"estes\" se refere a:",o:["os enfermeiros", "os escriturários", "enfermeiros e escriturários", "o treinamento"],a:1,e:"Em retomadas, \"este(s)\" se refere ao termo mais próximo (o último citado) e \"aquele(s)\", ao mais distante. Logo, \"estes\" = os escriturários."},
+{m:"pt",q:"A palavra \"desleal\" é formada por:",o:["derivação prefixal", "derivação sufixal", "derivação parassintética", "composição por aglutinação"],a:0,e:"Acrescenta-se o prefixo \"des-\" à palavra \"leal\". Como só entra o prefixo, é derivação prefixal."},
+{m:"pt",q:"Na frase \"Precisamos de mais tempo\", o verbo está na:",o:["1ª pessoa do plural do presente do indicativo", "3ª pessoa do plural do presente do indicativo", "1ª pessoa do singular do pretérito", "1ª pessoa do plural do futuro do subjuntivo"],a:0,e:"\"Nós precisamos\": 1ª pessoa do plural, presente do indicativo. (No pretérito perfeito a forma é a mesma, e o contexto decide.)"},
+{m:"mat",q:"Quanto é 30% de 250?",o:["65", "75", "80", "85"],a:1,e:"30% = 0,30. 0,30 × 250 = 75. Dica: 10% de 250 = 25, então 30% = 3 × 25 = 75."},
+{m:"mat",q:"Em um setor com 72 funcionários, 18 são homens. Qual a porcentagem de homens?",o:["18%", "20%", "25%", "30%"],a:2,e:"18 ÷ 72 = 0,25 = 25%."},
+{m:"mat",q:"Um preço sofreu aumento de 20% e, depois, desconto de 20%. Em relação ao preço inicial, o preço final é:",o:["igual", "4% menor", "4% maior", "20% menor"],a:1,e:"1,20 × 0,80 = 0,96. O preço final é 96% do inicial, ou seja, 4% menor. Aumento e desconto de mesma taxa não se anulam."},
+{m:"mat",q:"Quatro escriturários digitam 120 páginas em 3 dias. Quantas páginas seis escriturários digitam em 5 dias, no mesmo ritmo?",o:["200", "240", "300", "360"],a:2,e:"Cada escriturário digita 120 ÷ (4 × 3) = 10 páginas por dia. Então 6 × 5 × 10 = 300 páginas (regra de três composta)."},
+{m:"mat",q:"R$ 2.000,00 aplicados a juros compostos de 5% ao mês, por 2 meses, geram um montante de:",o:["R$ 2.200,00", "R$ 2.205,00", "R$ 2.100,00", "R$ 2.250,00"],a:1,e:"M = 2.000 × 1,05² = 2.000 × 1,1025 = R$ 2.205,00."},
+{m:"mat",q:"Um capital de R$ 5.000,00 rendeu R$ 600,00 de juros simples em 4 meses. A taxa mensal foi de:",o:["2%", "3%", "4%", "12%"],a:1,e:"J = C × i × t, então 600 = 5.000 × i × 4. Logo i = 600 ÷ 20.000 = 0,03 = 3% ao mês."},
+{m:"mat",q:"Lançando duas moedas, qual a probabilidade de saírem duas caras?",o:["1/2", "1/3", "1/4", "2/3"],a:2,e:"Os casos possíveis são CC, CK, KC e KK (4 casos), e só 1 é favorável. 1/4 = 25%."},
+{m:"mat",q:"Ao lançar um dado, qual a probabilidade de NÃO sair o número 6?",o:["1/6", "1/2", "5/6", "2/3"],a:2,e:"Probabilidade complementar: 1 − 1/6 = 5/6."},
+{m:"mat",q:"Uma caixa tem 4 fichas azuis e 6 verdes. Retirando 2 fichas, sem reposição, a probabilidade de ambas serem azuis é:",o:["2/15", "4/25", "1/5", "2/5"],a:0,e:"1ª azul: 4/10. 2ª azul (restam 3 azuis em 9): 3/9. Multiplicando: 4/10 × 3/9 = 12/90 = 2/15."},
+{m:"mat",q:"A área de um círculo com 3 m de raio (use π = 3,14) é:",o:["9,42 m²", "18,84 m²", "28,26 m²", "37,68 m²"],a:2,e:"Área = π × r² = 3,14 × 9 = 28,26 m². (18,84 m é o comprimento da circunferência, 2πr.)"},
+{m:"mat",q:"A área de um triângulo com base de 10 cm e altura de 6 cm é:",o:["16 cm²", "30 cm²", "60 cm²", "36 cm²"],a:1,e:"Área do triângulo = (base × altura) ÷ 2 = (10 × 6) ÷ 2 = 30 cm²."},
+{m:"mat",q:"Um triângulo retângulo tem catetos de 6 m e 8 m. A hipotenusa mede:",o:["10 m", "12 m", "14 m", "48 m"],a:0,e:"Pitágoras: h² = 6² + 8² = 36 + 64 = 100, logo h = 10 m."},
+{m:"mat",q:"Uma caixa cúbica tem aresta de 3 dm. Sua capacidade é de:",o:["9 litros", "18 litros", "27 litros", "30 litros"],a:2,e:"Volume do cubo = a³ = 3³ = 27 dm³. Como 1 dm³ = 1 litro, a capacidade é de 27 litros."},
+{m:"mat",q:"Quantos centímetros quadrados há em 2,5 m²?",o:["250 cm²", "2.500 cm²", "25.000 cm²", "250.000 cm²"],a:2,e:"1 m = 100 cm, então 1 m² = 100 × 100 = 10.000 cm². Logo 2,5 m² = 25.000 cm²."},
+{m:"mat",q:"2,25 horas correspondem a:",o:["2 h 25 min", "2 h 15 min", "2 h 20 min", "2 h 2,5 min"],a:1,e:"0,25 h = 0,25 × 60 min = 15 min. Logo, 2,25 h = 2 h 15 min."},
+{m:"mat",q:"As soluções da equação x² − 9 = 0 são:",o:["3 e −3", "9 e −9", "apenas 3", "0 e 9"],a:0,e:"x² = 9, logo x = √9 ou x = −√9, ou seja, 3 e −3."},
+{m:"mat",q:"O quadrado de um número positivo menos o seu dobro é igual a 15. Esse número é:",o:["3", "5", "6", "15"],a:1,e:"x² − 2x = 15, ou seja, x² − 2x − 15 = 0. As raízes são 5 e −3. Como o número é positivo, x = 5. Conferindo: 25 − 10 = 15."},
+{m:"mat",q:"Se x + y = 30 e x − y = 6, então x vale:",o:["12", "15", "18", "24"],a:2,e:"Somando as equações: 2x = 36, logo x = 18 (e y = 12)."},
+{m:"mat",q:"Ana tem o triplo da idade de Bia, e a soma das idades é 48 anos. Qual a idade de Bia?",o:["12", "16", "24", "36"],a:0,e:"Bia = x e Ana = 3x. Então x + 3x = 48, logo 4x = 48 e x = 12."},
+{m:"mat",q:"A solução da inequação −3x + 6 ≤ 0 é:",o:["x ≤ 2", "x ≥ 2", "x ≤ −2", "x ≥ −2"],a:1,e:"−3x ≤ −6. Ao dividir por −3, o sinal se inverte: x ≥ 2."},
+{m:"mat",q:"O valor de 2⁵ × 2³ ÷ 2⁶ é:",o:["2", "4", "8", "16"],a:1,e:"Mesma base: somam-se os expoentes na multiplicação e subtraem-se na divisão. 2^(5+3−6) = 2² = 4."},
+{m:"mat",q:"O número 0,0005 em notação científica é:",o:["5 × 10⁻³", "5 × 10⁻⁴", "5 × 10⁴", "0,5 × 10⁻³"],a:1,e:"A vírgula anda 4 casas para a direita até o 5, então o expoente é −4: 5 × 10⁻⁴."},
+{m:"mat",q:"Simplificando √50, obtém-se:",o:["5√2", "2√5", "25√2", "10√5"],a:0,e:"50 = 25 × 2. Logo √50 = √25 × √2 = 5√2."},
+{m:"mat",q:"O valor de (−2)² − 3 × (−4) é:",o:["−8", "8", "16", "−16"],a:2,e:"(−2)² = 4 e 3 × (−4) = −12. Então 4 − (−12) = 4 + 12 = 16."},
+{m:"mat",q:"A forma fatorada de 84 é:",o:["2 × 3 × 7", "2² × 3 × 7", "2² × 21", "2³ × 7"],a:1,e:"84 ÷ 2 = 42, ÷ 2 = 21, ÷ 3 = 7. Logo 84 = 2² × 3 × 7."},
+{m:"mat",q:"A negação de \"Se estudo, então passo\" é:",o:["Se não estudo, então não passo.", "Estudo e não passo.", "Não estudo e passo.", "Não estudo ou não passo."],a:1,e:"Negar \"se p, então q\" é afirmar p e negar q: \"Estudo e não passo\". Regra prática: \"mantém a primeira E nega a segunda\"."},
+{m:"mat",q:"Na sequência 1, 4, 9, 16, 25, ..., o próximo número é:",o:["30", "34", "36", "49"],a:2,e:"São os quadrados perfeitos: 1², 2², 3², 4², 5². O próximo é 6² = 36."},
+{m:"mat",q:"Um carro a 60 km/h faz um percurso em 2 horas. A 80 km/h, o mesmo percurso levaria:",o:["1 h 20 min", "1 h 30 min", "1 h 45 min", "2 h 40 min"],a:1,e:"Velocidade e tempo são inversamente proporcionais: 60 × 2 = 80 × t, logo t = 1,5 h = 1 h 30 min."},
+{m:"inf",q:"No Windows, o atalho Ctrl+X serve para:",o:["copiar", "colar", "recortar", "desfazer"],a:2,e:"Ctrl+X recorta (move), Ctrl+C copia, Ctrl+V cola e Ctrl+Z desfaz."},
+{m:"inf",q:"No Windows, o atalho tecla Windows + D:",o:["abre o Explorador de Arquivos", "mostra a área de trabalho, minimizando as janelas", "bloqueia o computador", "abre a pesquisa"],a:1,e:"Win+D mostra ou esconde a área de trabalho. Win+E abre o Explorador, e Win+L bloqueia."},
+{m:"inf",q:"No Explorador de Arquivos do Windows, a tecla F2 com um arquivo selecionado serve para:",o:["excluir o arquivo", "renomear o arquivo", "abrir as propriedades", "copiar o arquivo"],a:1,e:"F2 renomeia. Alt+Enter abre as propriedades, e Delete exclui."},
+{m:"inf",q:"No Windows 10, o atalho Windows + Shift + S:",o:["salva o arquivo aberto", "abre a ferramenta de captura de parte da tela", "desliga o computador", "alterna entre áreas de trabalho"],a:1,e:"Win+Shift+S abre a captura de tela (Recorte e Anotação), e a imagem vai para a área de transferência."},
+{m:"inf",q:"No Windows, ao arrastar um arquivo com o mouse para outra pasta da MESMA unidade (disco), o arquivo é:",o:["copiado", "movido", "excluído", "compactado"],a:1,e:"Na mesma unidade, arrastar move. Para outra unidade (como um pen drive), arrastar copia. Com Ctrl pressionado, copia; com Shift, move."},
+{m:"inf",q:"No Windows, o atalho Ctrl+Shift+Esc abre:",o:["o Painel de Controle", "o Gerenciador de Tarefas", "o menu Iniciar", "as Configurações"],a:1,e:"Ctrl+Shift+Esc abre direto o Gerenciador de Tarefas, que mostra programas e desempenho e permite encerrar um programa travado."},
+{m:"inf",q:"No Excel, se A1 = 2, A2 = 4 e A3 = 6, o resultado de =SOMA(A1:A3)/A1 é:",o:["6", "12", "4", "8"],a:0,e:"SOMA(A1:A3) = 12. Depois divide por A1 (2): 12 ÷ 2 = 6. As funções são calculadas antes da divisão."},
+{m:"inf",q:"No Excel, qual função retorna o MAIOR valor de um intervalo?",o:["=MAIOR()", "=MÁXIMO()", "=TOPO()", "=SUPERIOR()"],a:1,e:"MÁXIMO retorna o maior valor, e MÍNIMO, o menor. A função MAIOR existe, mas pede um segundo argumento (o k-ésimo maior)."},
+{m:"inf",q:"No Excel, A1 contém \"Maria\" e B1 contém \"Silva\". A fórmula que resulta em \"Maria Silva\" é:",o:["=A1+B1", "=A1&\" \"&B1", "=SOMA(A1;B1)", "=A1;B1"],a:1,e:"O operador & junta (concatena) textos. O espaço entre aspas separa os nomes. A função CONCATENAR faz o mesmo."},
+{m:"inf",q:"No Excel, o erro #DIV/0! aparece quando:",o:["o texto é longo demais para a célula", "uma fórmula divide um número por zero ou por célula vazia", "uma função foi escrita errado", "a coluna está estreita demais"],a:1,e:"#DIV/0! = divisão por zero. #NOME? aparece em função escrita errado, e ##### aparece quando a coluna é estreita para o número."},
+{m:"inf",q:"No Excel, a função que retorna a data atual é:",o:["=AGORA()", "=HOJE()", "=DATA()", "=DIA()"],a:1,e:"HOJE() retorna a data atual. AGORA() retorna data e hora. DATA(ano;mês;dia) monta uma data."},
+{m:"inf",q:"No Excel, o resultado de =ARRED(2,567;2) é:",o:["2,5", "2,56", "2,57", "3"],a:2,e:"ARRED arredonda para o número de casas indicado: com 2 casas, 2,567 vira 2,57."},
+{m:"inf",q:"No Excel, para exibir apenas as linhas que atendem a um critério (por exemplo, só o setor \"Financeiro\"), usa-se:",o:["Classificar", "Filtro", "Mesclar células", "Congelar painéis"],a:1,e:"O Filtro (guia Dados) esconde as linhas que não atendem ao critério. Classificar só reordena as linhas."},
+{m:"inf",q:"No Excel, =SOMASE(A1:A5;\">10\") faz o seguinte:",o:["conta quantos valores são maiores que 10", "soma apenas os valores maiores que 10", "soma todos os valores e adiciona 10", "retorna o maior valor acima de 10"],a:1,e:"SOMASE soma as células que atendem ao critério. Para contar, usa-se CONT.SE."},
+{m:"inf",q:"No Excel, ao digitar 1 em A1 e 2 em A2, selecionar as duas e arrastar a alça de preenchimento até A5, obtém-se:",o:["1, 2, 1, 2, 1", "1, 2, 2, 2, 2", "1, 2, 3, 4, 5", "1, 2, 4, 8, 16"],a:2,e:"O Excel identifica o padrão (incremento de 1) e continua a sequência: 3, 4, 5."},
+{m:"inf",q:"No Excel, para repetir a linha de cabeçalho em todas as páginas impressas, usa-se o recurso:",o:["Congelar Painéis", "Imprimir Títulos", "Quebra de Página", "Área de Impressão"],a:1,e:"Guia Layout da Página > Imprimir Títulos > \"Linhas a repetir na parte superior\". Congelar Painéis só fixa na tela, não na impressão."},
+{m:"inf",q:"No Word em português, o atalho Ctrl+J:",o:["justifica o parágrafo", "abre a janela de impressão", "insere uma tabela", "aplica sublinhado"],a:0,e:"No Word em português: Ctrl+J justifica, Ctrl+E centraliza, Ctrl+P imprime e Ctrl+S sublinha."},
+{m:"inf",q:"No Word em português, o atalho Ctrl+U abre:",o:["Sublinhado", "Localizar e Substituir (aba Substituir)", "Novo documento", "Inserir hiperlink"],a:1,e:"No Word em português, Ctrl+U abre Substituir, e Ctrl+L, Localizar. Sublinhado é Ctrl+S."},
+{m:"inf",q:"No Word, para mudar a orientação da página para paisagem, usa-se a guia:",o:["Inserir", "Layout", "Revisão", "Referências"],a:1,e:"Guia Layout (Layout da Página nas versões antigas) > Orientação > Paisagem."},
+{m:"inf",q:"No Word, para ter algumas páginas em retrato e outras em paisagem no mesmo documento, deve-se inserir:",o:["quebra de página", "quebra de seção", "quebra de coluna", "quebra de linha"],a:1,e:"A quebra de seção permite formatações diferentes (orientação, margens, cabeçalhos) em partes do documento. A quebra de página só muda de página."},
+{m:"inf",q:"No Word, o Pincel de Formatação serve para:",o:["desenhar formas no texto", "copiar a formatação de um trecho e aplicá-la em outro", "apagar toda a formatação", "colorir o fundo da página"],a:1,e:"O Pincel copia fonte, tamanho, cor e outras formatações de um trecho para outro. Clique duplo nele mantém o pincel ativo para várias aplicações."},
+{m:"inf",q:"Em um e-mail, os destinatários do campo Cc:",o:["recebem a mensagem, e todos veem seus endereços", "não recebem a mensagem", "recebem a mensagem com os endereços ocultos", "só recebem se o remetente confirmar"],a:0,e:"Cc (com cópia): todos veem quem foi copiado. Cco (cópia oculta): os endereços ficam escondidos dos demais."},
+{m:"inf",q:"Ao clicar em \"Responder a todos\" em um e-mail, a resposta vai para:",o:["apenas o remetente", "o remetente e os destinatários dos campos Para e Cc", "o remetente e os destinatários do campo Cco", "todos os contatos da agenda"],a:1,e:"\"Responder a todos\" inclui o remetente e quem estava em Para e Cc. Quem estava em Cco não é incluído, pois ninguém vê esses endereços."},
+{m:"inf",q:"Sobre a navegação anônima (privada) nos navegadores, é correto afirmar que:",o:["torna o usuário invisível para o provedor de internet", "não guarda histórico, cookies e dados de formulário no computador após fechar a janela", "impede a infecção por vírus", "bloqueia todos os anúncios"],a:1,e:"A navegação anônima não salva histórico e cookies localmente. Mas o provedor, a empresa e os sites ainda podem ver o acesso."},
+{m:"inf",q:"Na maioria dos navegadores, o atalho Ctrl+F serve para:",o:["abrir os favoritos", "localizar uma palavra na página", "atualizar a página", "fechar a aba"],a:1,e:"Ctrl+F localiza texto na página. Ctrl+D adiciona aos favoritos, F5 atualiza e Ctrl+W fecha a aba."},
+{m:"inf",q:"No Gmail, a forma de organizar mensagens em categorias, em vez de pastas, é por meio de:",o:["marcadores", "filtros de spam", "rascunhos", "assinaturas"],a:0,e:"O Gmail usa marcadores (etiquetas): uma mesma mensagem pode ter vários. Os filtros podem aplicar marcadores automaticamente."},
+{m:"inf",q:"No Google Drive, os arquivos excluídos vão para a Lixeira e são apagados definitivamente após:",o:["7 dias", "15 dias", "30 dias", "nunca"],a:2,e:"Itens na Lixeira do Google Drive são excluídos para sempre após 30 dias, ou antes, se o usuário esvaziar a Lixeira."}
 ];
 Q.forEach((x,i)=>x.id=i);
 const KEY='faepa-quiz-v2';
@@ -397,7 +490,7 @@ const CATS=[
  {n:'Branca',a:'a',fur:'#fbfbfa',eye:'#5fb0e8',ink:'#3a3a3a'},
  {n:'Pimentinha',a:'a',fur:'#242428',eye:'#f2c94c',ink:'#f3ead8',nose:'#d98a9b'},
  {n:'Costelinha',a:'a',fur:'#8f8b85',str:'#55514b',eye:'#b5cc5a',ink:'#2b2b2b',muz:1,pat:'#d9d5cf'}];
-const CAT=CATS[Math.floor(Math.random()*CATS.length)];
+let CAT=CATS[Math.floor(Math.random()*CATS.length)];
 function drawCat(c){const f=c.fur,cl='var(--cl)',ear=(x)=>x;
   const stripes=c.str?`<g stroke="${c.str}" stroke-width="3.2" stroke-linecap="round" fill="none"><path d="M52 37l2 8M60 35v9M68 37l-2 8M27 60h8M27 67h7M93 60h-8M93 67h-7M44 88q-3 6 0 12M56 84v8M68 85v7M78 89q3 6 0 11"/></g>`:'';
   $('cat').innerHTML=`<g transform="${c.big?'translate(60 114) scale(1.1) translate(-60 -114)':''}">
@@ -436,13 +529,17 @@ const FALAS={
  low:['{p}%. Calma, revisa as explicações e tenta de novo.','{p}% hoje. Amanhã é outro dia. Eu acredito em você!'],
  err:['Hora de caçar os erros. Você consegue!','Revisão é onde a nota sobe. Bora!'],
  empty:['Nenhum erro guardado. Que orgulho!'],
+ pet:['Prrrr... adoro carinho!','Miau! Obrigad{x} pelo carinho.','Ronronando de felicidade aqui.','Mais um carinho e você ganha mais um ponto na prova. Brincadeira, estuda!','Prrr... agora voltamos para as questões?'],
+ tip:['Dica: na dúvida da crase, troque por uma palavra masculina. Se virar "ao", tem crase.','Dica: "há" indica passado (há dois anos), e "a" indica futuro (daqui a dois anos).','Dica: juros compostos é C × (1 + i) elevado a t.','Dica: para negar "se p, então q", diga "p e não q".','Dica: no Word em português, Ctrl+N é negrito e Ctrl+S é sublinhado.','Dica: CONT.SE conta células, SOMASE soma valores.','Dica: aumento de 15%? Multiplique por 1,15. Desconto de 15%? Por 0,85.','Dica: na prova, comece pelas questões que você domina.','Dica: chegue 30 minutos antes, com documento original e caneta azul.','Dica: dormir bem na véspera também é estudar!'],
+ dizzy:['Miau! Calma, um carinho de cada vez.','Assim fico tont{x}! Bora estudar?'],
+ swap:['Oi! Agora quem te acompanha sou eu, {a} {c}.','Cheguei! Eu sou {a} {c}. Vamos continuar?'],
  hello:['Oi! Eu sou {a} {c}. Bora treinar juntos?','Miau! {A} {c} chegou para te ajudar a estudar.','Oi, sou {a} {c}! Vou torcer por você em cada questão.']};
 let lastF='';
 function say(kind,face,anim,vars){const L=FALAS[kind];let t=L[Math.floor(Math.random()*L.length)];if(L.length>1&&t===lastF)t=L[(L.indexOf(t)+1)%L.length];lastF=t;
   t=t.replace(/\{(\w)\}/g,(_,k)=>(vars||{})[k]??'');
   const fk=face||'idle';$('face').innerHTML=g(CAT)[fk]+MOUTH(CAT,fk);$('say').textContent=t;
   const b=$('bub');b.className='bub '+(face==='ok'||face==='party'?'ok':face==='no'?'no':'');
-  if(!calm){void b.offsetWidth;b.classList.add('in');const p=$('pet');p.classList.remove('hop','sad','party');if(anim){void p.getBoundingClientRect();p.classList.add(anim)}}}
+  if(!calm){void b.offsetWidth;b.classList.add('in');const p=$('pet');p.classList.remove('hop','sad','party','purr','swap');if(anim){void p.getBoundingClientRect();p.classList.add(anim)}}}
 function evo(){const svg=$('chart'),tb=$('evotbl'),days=Object.keys(S.d||{}).sort();
   if(!days.length){svg.style.display='none';tb.innerHTML='';$('evosub').textContent='Responda algumas questões para ver sua evolução aqui. Os resultados ficam guardados por dia neste navegador.';return}
   svg.style.display='';
@@ -487,6 +584,19 @@ try{const t=localStorage.getItem(TK);if(t)R.dataset.theme=t}catch(e){}
 lbl();$('theme').onclick=()=>{const t=isDark()?'light':'dark';R.dataset.theme=t;try{localStorage.setItem(TK,t)}catch(e){}lbl()};
 new MutationObserver(lbl).observe(R,{attributes:true,attributeFilter:['data-theme']});
 drawCat(CAT);$('catname').textContent=CAT.n;$('pal').setAttribute('aria-label','Mascote: '+CAT.n);
+
+let taps=[],tapN=0;
+function hearts(){if(calm)return;const pal=$('pal'),b=$('petbtn').getBoundingClientRect(),r=pal.getBoundingClientRect();
+  for(let i=0;i<4;i++){const h=document.createElementNS('http://www.w3.org/2000/svg','svg');h.setAttribute('viewBox','0 0 24 24');h.setAttribute('class','heart');
+    h.innerHTML='<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#ff6b8b"/>';
+    h.style.left=(b.left-r.left+b.width/2-9+(Math.random()-.5)*40)+'px';h.style.top=(b.top-r.top+b.height*.25)+'px';h.style.animationDelay=i*.12+'s';h.style.setProperty('--hx',(Math.random()-.5)*40+'px');
+    pal.appendChild(h);setTimeout(()=>h.remove(),1700)}}
+const gx=()=>CAT.a==='o'?'o':'a';
+$('petbtn').onclick=()=>{const now=Date.now();taps=taps.filter(t=>now-t<2500);taps.push(now);
+  if(taps.length>=5){taps=[];say('dizzy','no','sad',{x:gx()});return}
+  tapN++;if(tapN%3===0)say('tip','think','hop');else{say('pet','ok','purr',{x:gx()});hearts()}};
+$('swap').onclick=()=>{CAT=CATS[(CATS.indexOf(CAT)+1)%CATS.length];drawCat(CAT);$('catname').textContent=CAT.n;$('pal').setAttribute('aria-label','Mascote: '+CAT.n);$('petbtn').setAttribute('aria-label','Fazer carinho em '+CAT.n);
+  say('swap','party','swap',{a:CAT.a,c:CAT.n})};
 score();openM('mix');say('hello','idle','hop',{a:CAT.a,A:CAT.a.toUpperCase(),c:CAT.n});
 }
 </script>
